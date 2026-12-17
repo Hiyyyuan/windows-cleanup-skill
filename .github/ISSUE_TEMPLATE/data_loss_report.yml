@@ -1,0 +1,108 @@
+name: 🚨 误删报告 / Data loss report
+description: 清理后发现文件不见了、软件坏了或数据丢失。此类报告最高优先级，请务必附日志。
+title: "[误删] "
+labels: ["bug", "data-loss", "priority:high"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 先止损，再报告
+        1. **先停手**：不要再跑 clean.ps1，不要往出事的磁盘写入大文件（覆盖会降低恢复概率）。
+        2. 先看回收站——被删文件如果在回收站里可直接还原。
+        3. 检查系统还原点 / 文件历史记录 / 云盘（OneDrive、百度网盘等）回收站与版本历史。
+        4. 然后填这个模板。**日志是定位原因的关键证据**：`scripts/cleanup-log-<时间戳>.txt`
+           记录了每一类删了什么、多少。没有日志我们只能猜，有日志能精确到类别和路径。
+
+        ⚠️ 贴日志前把用户名等个人信息打码；不要贴被删文件本身的内容、密码或密钥。
+
+  - type: input
+    id: version
+    attributes:
+      label: Skill 版本 / Version
+      description: 见 SKILL.md 的 metadata.version，或 README 顶部标注（如 v1.14.4）；从 ZIP 包安装的写 ZIP 文件名。
+      placeholder: "v1.14.4"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-was-lost
+    attributes:
+      label: 丢了什么 / What was lost
+      description: |
+        具体哪些文件/目录/软件功能不见了？完整路径（用户名可打码为 <user>）、
+        大概大小、是什么类型（文档/照片/聊天记录/游戏存档/软件本体…）、
+        是整个目录没了还是只少了一部分？
+      placeholder: |
+        C:\Users\<user>\Documents\论文\ 整个目录不见了，约 200 MB
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: 当时跑的完整命令 / Exact command
+      description: |
+        参数写全（有没有 -Execute、-IncludeBrowserCache、-IncludeAppCache、-EmptyRecycleBin）。
+        是你自己在终端跑的，还是 AI 助手代跑的？逐类确认时你对每一类答了什么？
+      placeholder: |
+        powershell -ExecutionPolicy Bypass -File .\clean.ps1 -Execute
+        逐类确认全部答 y；由 AI 助手代跑 / 我自己跑
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: 清理日志 / Cleanup log（必填）
+      description: |
+        贴出事那次运行的 scripts/cleanup-log-<时间戳>.txt 完整内容（用户名打码）。
+        如果跑了多次，把每次的日志都贴上并注明顺序。
+        日志文件本身也不见了/从没生成，请明确写出来——这本身就是重要线索。
+      render: text
+    validations:
+      required: true
+
+  - type: dropdown
+    id: recoverable
+    attributes:
+      label: 还能找回吗 / Recovery status
+      options:
+        - 已从回收站还原
+        - 已从还原点/云盘/备份恢复
+        - 还没恢复，但文件不重要，只想报告问题
+        - 还没恢复，文件重要，急需帮助判断恢复可能
+        - 不确定丢的是不是重要文件
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境细节 / Environment
+      description: |
+        Windows 版本、PowerShell 版本（$PSVersionTable.PSVersion）；
+        有没有改过 whitelist.json（改了请贴内容，用户名打码）；
+        TEMP/用户目录/AppData 有没有被移动、联接（junction/符号链接）到其他盘；
+        出事路径所在的盘是本地盘、移动硬盘还是网络映射盘。
+    validations:
+      required: true
+
+  - type: textarea
+    id: timeline
+    attributes:
+      label: 时间线 / Timeline
+      description: 什么时候跑的清理、什么时候发现不见的、中间还做过什么（装软件、系统更新、其他清理工具…）。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已附上出事那次运行的 cleanup-log 日志（或明确说明日志不存在），且已打码个人信息
+          required: true
+        - label: 我填写了 skill 版本号和当时跑的完整命令（含全部开关参数）
+          required: true
+        - label: 我已先检查回收站，并暂停继续往出事磁盘写入大文件
+          required: true

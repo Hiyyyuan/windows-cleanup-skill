@@ -1,0 +1,4 @@
+# Issue 模板选择页配置。
+# 保留空白 issue 入口（功能建议等不属于 bug/误删的讨论），
+# 但 bug 与误删请走专用模板——日志与版本号是处理前提。
+blank_issues_enabled: true
