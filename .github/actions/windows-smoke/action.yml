@@ -1,0 +1,217 @@
+# Windows 双壳冒烟（composite action）：同一套步骤在 Windows PowerShell 5.1
+# 与 PowerShell 7 下各跑一遍，由 ci.yml 的 matrix 传入 shell/exe。
+# 为什么用 composite action 而不是 matrix 直接写 shell：GitHub Actions 的
+# steps.shell 不接受 matrix/env 表达式（写了会报 Unrecognized named-value），
+# 但 composite action 的 inputs 可以。步骤逻辑只维护这一份，双壳不漂移。
+#
+# 安全边界（第 20 轮 C 审查结论）：这里只做解析检查 + 只读/预览冒烟，
+# 永不传任何真删/真卸/真改参数（ci.yml 有自检步骤扫这两份 YAML 拦截）。
+# 全套集成测试不在 Windows 上跑：它靠路径变换 + 环境变量把删除关进合成
+# 沙箱，但注册表、GetFolderPath 已知文件夹、回收站盘符、还原点、计划任务
+# 这些系统面不吃环境变量重定向，在 Windows 上会碰到 runner 的真实系统
+# （详见 OPTIMIZATION_LOG 第 20 轮 C）；出厂脚本又刻意不留测试绕过开关。
+# 所以集成测试在 Windows 上主动 exit 2 拒绝，本 action 把这条守卫也锁进 CI。
+name: Windows smoke (parse + read-only)
+description: Parse all scripts and run read-only/dry-run smoke under one PowerShell shell (5.1 or 7).
+
+inputs:
+  shell:
+    description: GitHub Actions shell name (powershell or pwsh)
+    required: true
+  exe:
+    description: Shell executable for child invocations (powershell or pwsh)
+    required: true
+  label:
+    description: Human-readable shell label for logs
+    required: true
+  expect-prefix:
+    description: Expected $PSVersionTable.PSVersion prefix (e.g. "5.1." or "7.")
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Assert shell version (${{ inputs.label }})
+      shell: ${{ inputs.shell }}
+      env:
+        EXPECT_PREFIX: ${{ inputs.expect-prefix }}
+        SHELL_LABEL: ${{ inputs.label }}
+      run: |
+        $v = $PSVersionTable.PSVersion.ToString()
+        Write-Host "PowerShell $v ($($PSVersionTable.PSEdition)) — $env:SHELL_LABEL"
+        if (-not $v.StartsWith($env:EXPECT_PREFIX)) {
+          Write-Host "::error::Expected $env:SHELL_LABEL (version prefix $env:EXPECT_PREFIX), got $v — this job must not silently run under the other shell."
+          exit 1
+        }
+
+    - name: Parse all scripts with this shell's parser + BOM check
+      shell: ${{ inputs.shell }}
+      # 用该壳自己的解析器解析：5.1 这一腿抓 PS7-only 语法（?? / ?. / 三元 /
+      # && || 等）；7 这一腿确认出厂脚本在 pwsh 7 下同样可解析。
+      # BOM 检查：脚本含中文，PS5.1 对无 BOM 的 UTF-8 按 ANSI 解码会乱码甚至
+      # 解析失败，所以出厂 .ps1 必须带 UTF-8 BOM（EF BB BF），双壳都查。
+      run: |
+        $failed = $false
+        $files = Get-ChildItem -Recurse -Filter *.ps1 -File |
+          Where-Object { $_.FullName -notmatch '\\\.git\\' }
+        if (-not $files) { Write-Host "::error::No .ps1 files found"; exit 1 }
+        foreach ($f in $files) {
+          $tokens = $null; $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            $f.FullName, [ref]$tokens, [ref]$errors)
+          if ($errors -and $errors.Count -gt 0) {
+            $failed = $true
+            foreach ($e in $errors) {
+              Write-Host "::error file=$($f.FullName),line=$($e.Extent.StartLineNumber)::$($e.Message)"
+            }
+          } else {
+            Write-Host "PARSE OK  $($f.FullName)"
+          }
+          $bytes = [IO.File]::ReadAllBytes($f.FullName)
+          if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
+            $failed = $true
+            Write-Host "::error file=$($f.FullName)::Missing UTF-8 BOM — PS5.1 will mis-decode the Chinese text."
+          }
+        }
+        if ($failed) { exit 1 }
+
+    - name: Validate whitelist.json structure
+      shell: ${{ inputs.shell }}
+      # 白名单是安全边界：结构坏掉时 clean 执行模式会中止，这里提前在 CI 拦下。
+      # 读取写死 -Encoding UTF8：文件是无 BOM UTF-8，PS5.1 不写死会按 ANSI
+      # 解码，中文注释/条目变乱码（第 19 轮 A 的教训，CI 自己先做到）。
+      run: |
+        $wl = Get-Content -LiteralPath scripts/whitelist.json -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($key in @('protectedPaths', 'protectedApps', 'protectedStartupKeywords')) {
+          if ($null -eq $wl.$key) {
+            Write-Host "::error::whitelist.json is missing required key: $key"
+            exit 1
+          }
+          $entries = @($wl.$key)
+          foreach ($entry in $entries) {
+            if ($entry -isnot [string] -or [string]::IsNullOrWhiteSpace($entry)) {
+              Write-Host "::error::whitelist.json $key contains a non-string or empty entry"
+              exit 1
+            }
+          }
+          Write-Host "$key : $($entries.Count) entries"
+        }
+
+    - name: Guard — integration tests must refuse to run on Windows
+      shell: ${{ inputs.shell }}
+      env:
+        SHELL_EXE: ${{ inputs.exe }}
+      # 集成测试是 Linux 沙箱设计（路径变换 + 环境变量重定向）；在 Windows 上
+      # 注册表/已知文件夹/回收站/还原点/计划任务会穿透沙箱碰到真实系统，
+      # 所以它必须 exit 2 拒绝。谁要是把这道门拆了想在 Windows 上真跑，
+      # 先在这里变红，逼他重新做安全审查（见文件头注释）。
+      run: |
+        $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
+          -File tests/Invoke-IntegrationTests.ps1 2>&1 | Out-String
+        Write-Host $out
+        if ($LASTEXITCODE -ne 2) {
+          Write-Host "::error::Integration tests on Windows must exit 2 (refuse), got $LASTEXITCODE"
+          exit 1
+        }
+        if ($out -notmatch '本测试为 Linux/pwsh 设计') {
+          Write-Host "::error::Integration tests refusal marker missing"
+          exit 1
+        }
+
+    - name: Smoke — scan.ps1 read-only
+      shell: ${{ inputs.shell }}
+      env:
+        SHELL_EXE: ${{ inputs.exe }}
+      # 只读扫描；跳过 📋 大目录与大文件清单以控制时长。绝不在 CI 里真清理。
+      run: |
+        $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
+          -File scripts/scan.ps1 -SkipReportItems -SkipLargeFiles 2>&1 | Out-String
+        Write-Host $out
+        if ($LASTEXITCODE -ne 0) { Write-Host "::error::scan.ps1 exited $LASTEXITCODE"; exit 1 }
+        if ($out -notmatch '扫描完成') {
+          Write-Host "::error::scan.ps1 output is missing the completion marker"
+          exit 1
+        }
+        # 只读瓶颈诊断节必须在（第7轮C）：健康/TRIM/Top 进程在真实 Windows 上查询
+        if ($out -notmatch '磁盘健康与瓶颈诊断（只读，只报告不强杀）') {
+          Write-Host "::error::scan.ps1 output is missing the diagnostics section"
+          exit 1
+        }
+
+    - name: Smoke — clean.ps1 dry-run deletes nothing
+      shell: ${{ inputs.shell }}
+      env:
+        SHELL_EXE: ${{ inputs.exe }}
+      # 不加真删开关 = dry-run 预览。断言预览标记存在，防止默认行为被改成真删。
+      run: |
+        $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
+          -File scripts/clean.ps1 2>&1 | Out-String
+        Write-Host $out
+        if ($LASTEXITCODE -ne 0) { Write-Host "::error::clean.ps1 exited $LASTEXITCODE"; exit 1 }
+        if ($out -notmatch 'dry-run 预览（不删除）') {
+          Write-Host "::error::clean.ps1 default run is not marked dry-run — refusing to pass CI"
+          exit 1
+        }
+        if ($out -notmatch '这是预览，没有删除任何文件') {
+          Write-Host "::error::clean.ps1 dry-run completion marker missing"
+          exit 1
+        }
+
+    - name: Smoke — debloat.ps1 lists candidates only, removes nothing
+      shell: ${{ inputs.shell }}
+      env:
+        SHELL_EXE: ${{ inputs.exe }}
+      # 不加真卸开关 = 只列候选。断言「未卸载任何应用」标记，防默认行为被改成真卸。
+      # pwsh 7 下 Get-AppxPackage 可能不可用，脚本会明说并以同一标记收尾，仍应绿。
+      run: |
+        $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
+          -File scripts/debloat.ps1 2>&1 | Out-String
+        Write-Host $out
+        if ($LASTEXITCODE -ne 0) { Write-Host "::error::debloat.ps1 exited $LASTEXITCODE"; exit 1 }
+        if ($out -notmatch '未卸载任何应用') {
+          Write-Host "::error::debloat.ps1 default run is not list-only — refusing to pass CI"
+          exit 1
+        }
+
+    - name: Smoke — startup.ps1 lists items only, changes nothing
+      shell: ${{ inputs.shell }}
+      env:
+        SHELL_EXE: ${{ inputs.exe }}
+      # 不加禁用/恢复开关 = 只列启动项。断言「未改动任何启动项」标记，防默认行为被改成真改。
+      run: |
+        $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
+          -File scripts/startup.ps1 2>&1 | Out-String
+        Write-Host $out
+        if ($LASTEXITCODE -ne 0) { Write-Host "::error::startup.ps1 exited $LASTEXITCODE"; exit 1 }
+        if ($out -notmatch '未改动任何启动项') {
+          Write-Host "::error::startup.ps1 default run is not list-only — refusing to pass CI"
+          exit 1
+        }
+
+    - name: Smoke — benchmark.ps1 snapshot (read-only)
+      shell: ${{ inputs.shell }}
+      env:
+        SHELL_EXE: ${{ inputs.exe }}
+      run: |
+        $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
+          -File scripts/benchmark.ps1 -Label ci -Samples 1 -SampleIntervalSec 0 2>&1 | Out-String
+        Write-Host $out
+        if ($LASTEXITCODE -ne 0) { Write-Host "::error::benchmark.ps1 exited $LASTEXITCODE"; exit 1 }
+        if (-not (Test-Path scripts/benchmark-ci.json)) {
+          Write-Host "::error::benchmark.ps1 did not produce benchmark-ci.json"
+          exit 1
+        }
+        # 诊断字段必须落盘（第7轮C）；runner 上查不到的项应为 unknown 而非缺失。
+        # 读取写死 UTF8，同白名单一步的理由。
+        $bj = Get-Content -LiteralPath scripts/benchmark-ci.json -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($key in @('disk_health_level', 'trim_status', 'c_free_space_level',
+            'memory_pressure_level', 'top_processes_by_memory', 'top_cpu_status')) {
+          if (-not ($bj.PSObject.Properties.Name -contains $key)) {
+            Write-Host "::error::benchmark-ci.json is missing diagnostics field $key"
+            exit 1
+          }
+        }
+        if ($out -notmatch '磁盘健康与瓶颈诊断（只读，只报告不强杀）') {
+          Write-Host "::error::benchmark.ps1 output is missing the diagnostics section"
+          exit 1
+        }
