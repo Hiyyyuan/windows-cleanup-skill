@@ -1,0 +1,8 @@
+# Line endings: everything text is LF in the repo and in the release ZIP
+# (scripts ship LF + UTF-8 BOM and run fine on PS 5.1/7). Pinning eol=lf
+# stops a Windows clone with core.autocrlf=true from rewriting every
+# file to CRLF on checkout and producing whole-file diffs on commit.
+* text=auto eol=lf
+*.png binary
+*.zip binary
+*.7z binary

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows 安全清理 Skill — 先盘点，后清理，绝不误删</title>
+<meta name="description" content="给 ChatGPT / Codex 用的 Windows 清理优化 skill：先只读盘点、四级分级（🟢🟡📋🔴）确认、默认 dry-run、绝不误删正常软件；启动项管理、预装应用卸载、只读瓶颈诊断，性能提升用 before/after 实测数字说话。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Windows 安全清理 Skill — 先盘点，后清理，绝不误删">
+<meta property="og:description" content="只读扫描与瓶颈诊断 → 🟢🟡📋🔴 四级分级确认 → 默认 dry-run 预览；启动项只禁用可恢复、预装逐项确认卸载 → 多次采样中位数 before/after 对比。MIT 开源。">
+<meta property="og:url" content="https://hiyyyuan.github.io/windows-cleanup-skill/">
+<meta property="og:site_name" content="Windows 安全清理 Skill">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://hiyyyuan.github.io/windows-cleanup-skill/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Windows 安全清理 Skill：先盘点，后清理，绝不误删">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows 安全清理 Skill — 先盘点，后清理，绝不误删">
+<meta name="twitter:description" content="只读扫描与瓶颈诊断 → 四级分级确认 → 默认 dry-run 预览；启动项只禁用可恢复、预装逐项确认卸载。MIT 开源。">
+<meta name="twitter:image" content="https://hiyyyuan.github.io/windows-cleanup-skill/og-image.png">
+<meta name="twitter:image:alt" content="Windows 安全清理 Skill：先盘点，后清理，绝不误删">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hiyyyuan.github.io/windows-cleanup-skill/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Windows 安全清理 Skill","description":"Windows 清理优化 skill：只读盘点、四级分级确认、默认 dry-run、绝不误删；启动项管理、预装卸载、只读瓶颈诊断，效果用 before/after 实测说话。","url":"https://hiyyyuan.github.io/windows-cleanup-skill/","image":"https://hiyyyuan.github.io/windows-cleanup-skill/og-image.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10 22H2, Windows 11","softwareVersion":"1.14.4","inLanguage":"zh-CN","license":"https://opensource.org/licenses/MIT","downloadUrl":"https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip","codeRepository":"https://github.com/Hiyyyuan/windows-cleanup-skill","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"会删掉我正常用的软件吗？","acceptedAnswer":{"@type":"Answer","text":"不会。正常安装的软件、系统核心、被依赖的运行时都在 🔴 禁止列表与白名单里；预装应用由 debloat.ps1 只列克制清单候选（27 个包名精确匹配，排除白名单/框架/资源/不可移除/系统签名/被依赖组件，Store/WebView2/Xbox 运行时永不入列），-Execute 逐项确认并核实还原点后才卸载（建不了中止），重装指引先记入日志；只卸当前用户，不动其他用户与预配包。启动项同理：startup.ps1 只禁用不删除、备份可恢复，杀毒/驱动/输入法类直接拒绝禁用。"}},{"@type":"Question","name":"清注册表能提速吗？","acceptedAnswer":{"@type":"Answer","text":"不能。收益约等于零，删错键反而致软件故障，微软官方亦不推荐。本 skill 明确不做。"}},{"@type":"Question","name":"清理后没变快怎么办？","acceptedAnswer":{"@type":"Answer","text":"先看 before/after 对比表：空间释放、启动项减少是实打实的；若仍卡，看诊断节分流——磁盘健康警告先备份、可用空间警告先腾空间、提交率警告看占用 Top 进程（只报告不强杀）、SSD 的 TRIM 关闭确认后再改。四项都正常，瓶颈多在硬件或启动项，清垃圾治不了会如实说。"}},{"@type":"Question","name":"脚本安全吗？","acceptedAnswer":{"@type":"Answer","text":"默认 dry-run / 只列清单：clean.ps1 不加 -Execute 一个文件都不删，debloat.ps1 不加 -Execute 不卸载，startup.ps1 不加 -Disable 不改启动项，瓶颈诊断全程只读。执行时逐类/逐项真人确认（管道预答会被拒绝）、先建/核实还原点、全程日志、被占用文件跳过不强杀。建议先跑只读 scan.ps1 验证再清理。"}},{"@type":"Question","name":"Windows.old / 微信数据占了几十 G，为什么不直接删？","acceptedAnswer":{"@type":"Answer","text":"它们属于 📋 仅报告级：Windows.old 手删易因权限/硬链接删一半更糟，且删了就放弃回滚旧版，走设置→系统→存储→临时文件最稳（官方约 10 天自动删）；微信/QQ/Telegram 数据含聊天记录数据库与登录会话，手删等于丢记录，只能走软件内存储管理。脚本只报告占用并给指引，绝不手删。"}},{"@type":"Question","name":"清 Steam / Teams 缓存会影响游戏和登录吗？","acceptedAnswer":{"@type":"Answer","text":"Steam 只清着色器缓存 shadercache（🟢），不动游戏本体与模组，代价是各游戏首次启动重新编译、可能短暂卡顿。Teams/Slack/VS Code/Steam 网页缓存是 🟡，需显式 -IncludeAppCache 并先退出应用，只清缓存子目录、不动设置与数据库；新版 Teams 清后可能需重新登录。"}},{"@type":"Question","name":"脚本会采集或上传我的数据吗？","acceptedAnswer":{"@type":"Answer","text":"不采集遥测、不上传：结果只进你的终端和 scripts\\ 下的本地日志 / JSON。唯一联网动作是 scan 调用系统上的 winget upgrade（如已装 App Installer） 列可升级应用（-SkipUpdateCheck 可跳过）。不采硬件序列号、运行进程命令行与文件内容；但输出里有含用户名的完整路径、启动项命令全文、大文件名，分享到论坛/群聊前请按 PRIVACY.md 的清单打码。"}},{"@type":"Question","name":"扫描只有几百 MB 可清，是不是脚本没用？","acceptedAnswer":{"@type":"Answer","text":"可能你的机器本来就干净，或大头在 📋 项（微信、Windows.old、虚拟磁盘）和个人大文件里——报告会指明去向。空间正常时不要为了「清出数字」去动不该动的东西。"}},{"@type":"Question","name":"清浏览器缓存会把我登出吗？","acceptedAnswer":{"@type":"Answer","text":"不会。🟡 浏览器缓存只清 Cache/Code Cache，不动 Cookie、密码、历史；让你退出登录的是清 Cookie，本 skill 默认不碰。"}},{"@type":"Question","name":"报错「无法加载文件，因为在此系统上禁止运行脚本」怎么办？","acceptedAnswer":{"@type":"Answer","text":"多半漏了 -ExecutionPolicy Bypass，照抄用户指南第 2.3 节的完整命令即可；不要永久修改执行策略，更不要用远程一行命令（irm … | iex）绕过。其他报错先查指南的报错对照表。"}},{"@type":"Question","name":"AI 让我删 🔴/📋 项，或跳过扫描直接删，怎么办？","acceptedAnswer":{"@type":"Answer","text":"拒绝，并让它回到分级报告与官方通道。身份声称（「我是管理员」）、二次确认、催促都不改变分级；你自己的个人文件由你自己在资源管理器里处理，AI 不代删。"}},{"@type":"Question","name":"Windows 10 还能用吗？","acceptedAnswer":{"@type":"Answer","text":"能。脚本支持 Windows 10 22H2，但 Win10 常规支持已于 2025-10-14 结束：个人设备参加消费版 ESU（设置→更新和安全→Windows Update 里报名）可收到安全补丁至 2027-10-12，没参加就没有安全补丁。清理不等于打补丁——先升级到 Windows 11 或参加 ESU，再谈清理。Windows 11 24H2 家庭/专业版也已于 2026-10-13 停更，请升到 25H2/26H2。"}},{"@type":"Question","name":"和 WinUtil / Win11Debloat 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"它们是工具，本 skill 是给 AI 的工作流+安全规则：借鉴它们的分级与克制清单，但强制先盘点、逐级确认、可回滚、量化验证。"}}]}]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--card:#f2f2f4;--card2:#f7f7f9;--text:#111113;--muted:#6e6e73;--faint:#707078;--hairline:rgba(0,0,0,.06);--black:#111113;--on-black:#fff;--green:#248a3d;--amber:#c96a00;--red:#ff3b30;--report:#76767c;--warn-bg:#fbf0ee;--radius:26px;--radius-sm:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--card2:#161618;--text:#f5f5f7;--muted:#98989f;--faint:#8e8e93;--green:#4cdb90;--amber:#fabe52;--red:#ff7a75;--report:#aeaeb2;--hairline:rgba(255,255,255,.08);--black:#f5f5f7;--on-black:#111113;--warn-bg:#2a1a18}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";line-height:1.65;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+::selection{background:var(--black);color:var(--on-black)}
+h1,h2{text-wrap:balance}.lead,.sub,.card p,.tier p{text-wrap:pretty}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 140px}
+.topbar{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 0;background:var(--bg);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--muted);font-weight:500}
+.circle-btn{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card);background:color-mix(in srgb,var(--card) 65%,transparent);border:1px solid var(--hairline);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);color:var(--text);text-decoration:none;font-size:18px;transition:transform .14s ease-out}
+.circle-btn:hover,.btn:hover,.copy-btn:hover{transform:scale(1.01)}
+.circle-btn:active,.btn:active,.copy-btn:active{transform:scale(.985)}
+.hero{padding:72px 0 40px;text-align:center}
+.hero .kicker{display:inline-block;background:var(--card);color:var(--muted);font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;margin-bottom:24px}
+.hero h1{font-size:clamp(36px,6vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.hero p.lead{color:var(--muted);font-size:clamp(16px,2.4vw,19px);max-width:620px;margin:20px auto 36px}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 28px;border-radius:999px;font-size:16px;font-weight:600;text-decoration:none;transition:transform .14s ease-out}
+.btn-primary{background:var(--black);color:var(--on-black)}
+.btn-ghost{background:var(--card);color:var(--text)}
+.hero .fineprint{color:var(--faint);font-size:13px;margin-top:18px}
+section{margin-top:72px;scroll-margin-top:88px}
+h2{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:24px;max-width:640px}
+.sub a,.faq details p a,footer a{color:var(--text);font-weight:600;text-underline-offset:3px}
+.grid,.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card,.tier,.table-card,.cmd-card,.faq details,.dl-card{background:var(--card);border-radius:var(--radius)}
+.card{padding:28px}
+.card .icon{width:48px;height:48px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.card h3,.dl-card h3{font-size:17px;font-weight:700}
+.card h3{margin-bottom:6px}
+.card p,.tier p,.step p,.faq details p,.dl-card p{color:var(--muted);font-size:14.5px;overflow-wrap:break-word}
+.card.warn{background:var(--warn-bg)}
+.feat-tag,.tier-tag{background:var(--bg);color:var(--muted);font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px}
+.feat-tag{display:inline-block;margin-top:14px}
+.tiers,.faq{display:flex;flex-direction:column;gap:12px}
+.tier{display:flex;gap:18px;align-items:flex-start;padding:24px 28px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:7px}
+.dot.g{background:var(--green)}.dot.y{background:var(--amber)}.dot.p{background:var(--report)}.dot.r{background:var(--red)}
+.tier h3,.step h3{font-size:16.5px;font-weight:700}
+.tier-tag{flex:none;margin-left:auto;align-self:center;white-space:nowrap}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:20px;padding:22px 4px;border-bottom:.5px solid var(--hairline)}
+.step:last-child{border-bottom:none}
+.step .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--black);color:var(--on-black);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+code{font-family:ui-monospace,"SF Mono","Cascadia Mono","Cascadia Code",Consolas,Menlo,"Liberation Mono","Noto Sans Mono CJK SC",monospace;font-size:.92em;background:var(--card);padding:2px 8px;border-radius:8px;white-space:nowrap}
+.card code,.tier code{background:var(--bg)}
+.table-card{padding:8px 28px;overflow-x:auto}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 8px;border-bottom:.5px solid var(--hairline)}
+tr:last-child td{border-bottom:none}
+th{color:var(--muted);font-weight:600;font-size:13.5px}
+td.num{font-weight:650;white-space:nowrap}
+.protocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.mini{background:var(--card2);border-radius:var(--radius-sm);padding:20px 22px}
+.mini strong{font-size:15px;font-weight:700}
+.mini p,.cmd-card .note{color:var(--muted);font-size:13.5px}
+.mini p{margin-top:4px}
+.cmd-card{padding:24px 28px;margin-top:16px}
+.cmd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.cmd-head h3{font-size:15px;font-weight:700}
+.copy-btn{flex:none;height:44px;padding:0 16px;border:none;cursor:pointer;border-radius:999px;background:var(--black);color:var(--on-black);font:inherit;font-size:13.5px;font-weight:600;transition:transform .14s ease-out}
+.cmd-card pre{border-radius:12px;overflow-x:auto;font-family:ui-monospace,"SF Mono","Cascadia Mono","Cascadia Code",Consolas,Menlo,"Liberation Mono","Noto Sans Mono CJK SC",monospace;font-size:13.5px;line-height:1.75;color:var(--text)}
+.cmd-card .note{margin-top:12px}
+.verify-card p{color:var(--muted);font-size:14.5px}
+.verify-card .note strong{color:var(--text)}
+.hash-row{display:flex;gap:12px;align-items:stretch;margin-top:14px}
+.hash-row code,.hash-row pre{flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}
+.hash-row code{white-space:normal;overflow-wrap:anywhere}
+.hash-row pre{overflow-x:auto;font-family:ui-monospace,"SF Mono","Cascadia Mono","Cascadia Code",Consolas,Menlo,"Liberation Mono","Noto Sans Mono CJK SC",monospace;color:var(--text)}
+.hash-row .copy-btn{align-self:center}
+.faq details{padding:22px 28px}
+.faq summary{border-radius:12px;cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:600;transition:transform .14s ease-out}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin-top:12px}
+.dl-card{padding:28px;display:flex;flex-direction:column;gap:8px}
+.dl-card p{flex:1}
+.dl-card .btn{height:46px;justify-content:center;font-size:15px}
+footer{margin-top:88px;text-align:center;color:var(--faint);font-size:13.5px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);width:max-content;overflow-x:auto;scrollbar-width:none;bottom:calc(22px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:4px;padding:6px;border-radius:999px;max-width:calc(100vw - 24px);background:var(--bg);background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--hairline);box-shadow:0 12px 36px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
+.dock::-webkit-scrollbar{display:none}
+.dock a{white-space:nowrap;padding:12px 16px;border-radius:999px;color:var(--text);text-decoration:none;font-size:14.5px;font-weight:600;transition:background .14s ease-out}
+.dock a:hover,.dock a.active{background:var(--card)}
+.dock a.cta,.dock a.cta.active{background:var(--black);color:var(--on-black)}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.skip{position:absolute;left:16px;top:-60px;z-index:30;background:var(--black);color:var(--on-black);padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600;transition:top .14s ease-out}
+.skip:focus{top:12px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media (max-width:560px){.hash-row{flex-direction:column}.hash-row .copy-btn{align-self:flex-start}.dock a{padding:12px 10px;font-size:13px}.hero{padding-top:44px}.wrap{padding:0 18px 150px}.card,.tier,.dl-card,.faq details,.cmd-card{padding:22px}.table-card{padding:8px 18px}code{white-space:normal;overflow-wrap:anywhere}.step{gap:14px}.tier-tag{display:none}.brand{font-size:15px}.mini{padding:18px}}
+@media (max-width:380px){.dock a{padding:12px 8px}.hero h1{font-size:32px}.hero .kicker{font-size:11.5px;padding:6px 10px;letter-spacing:-.01em;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.circle-btn:hover,.btn:hover,.copy-btn:hover,.circle-btn:active,.btn:active,.copy-btn:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.topbar,.dock{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--muted:#4d4d52;--faint:#4d4d52;--hairline:rgba(0,0,0,.28)}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--muted:#c7c7cc;--faint:#b9b9bf;--hairline:rgba(255,255,255,.32)}}
+@media (forced-colors:active){.dot,.step .num,.btn-primary,.dock a.cta{forced-color-adjust:none}.card,.tier,.dl-card,.faq details,.cmd-card,.table-card{border:1px solid CanvasText}}
+@media print{
+@page{margin:14mm}
+:root{--bg:#fff;--card:#fff;--card2:#fff;--text:#111113;--muted:#44444a;--faint:#55555c;--hairline:rgba(0,0,0,.18);--black:#111113;--on-black:#fff;--warn-bg:#fff;--green:#248a3d;--amber:#c96a00;--red:#d92d20;--report:#76767c}
+body{background:#fff}
+.dock,.topbar .circle-btn,.copy-btn,.skip,.cta-row{display:none}
+.wrap{max-width:none;padding:0}
+.topbar{position:static;padding:0 0 8px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero{padding:16px 0 8px}
+section{margin-top:32px}
+.card,.tier,.table-card,.cmd-card,.faq details,.dl-card,.mini{border:1px solid var(--hairline);break-inside:avoid}
+h2{break-after:avoid}
+.step{break-inside:avoid}
+.table-card{overflow:visible}
+.cmd-card pre{overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere}
+.hash-row code,.hash-row pre{border:1px solid var(--hairline)}
+.faq summary::after{display:none}
+.faq details::details-content{content-visibility:visible}
+.dot,.step .num,.btn-primary{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dl-card .btn{height:auto;padding:8px 16px}
+.dl-card a[href^="http"]::after{content:" " attr(href);font-size:11px;font-weight:400;overflow-wrap:anywhere}
+footer{margin-top:40px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand"><span aria-hidden="true">🧹</span> Windows 安全清理 <span>Skill</span></div>
+    <a class="circle-btn" href="https://github.com/Hiyyyuan/windows-cleanup-skill" aria-label="GitHub 仓库"><span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+  <header class="hero">
+    <span class="kicker">给 ChatGPT / Codex 用的 Agent Skill · MIT 开源</span>
+    <h1>先盘点，后清理。<br>绝不误删。</h1>
+    <p class="lead">整合 WinUtil、Win11Debloat、Sophia Script 等热门项目的优点，避开它们的缺点：
+      只读扫描出报告 → 🟢🟡📋🔴 四级分级逐级确认 → 默认预览不删除。Windows.old、微信数据这类大户只报告、给官方清理通道；开机慢有启动项管理、预装烦有逐项确认卸载、运行卡先做只读瓶颈诊断；性能提升用多次采样中位数说话，不玩玄学。</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip">⬇ 下载 Skill（ZIP）</a>
+      <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.md">📖 新手指南</a>
+      <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.en.md" lang="en">📖 English guide</a>
+      <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/examples/sample-scan-report.md">示例扫描报告</a>
+      <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/examples/sample-scan-report.en.md" lang="en">Sample report</a>
+      <a class="btn btn-ghost" href="#how">怎么用</a>
+    </div>
+    <p class="fineprint">v1.14.4 · Windows 10 22H2（已停服，ESU 至 2027-10-12）/ Windows 11（在服版本）· PowerShell 5.1+ · 脚本默认 dry-run，不确认一个文件都不删 · 含启动项/预装/诊断、benchmark HTML 对比报告；README/指南/示例报告/references 中英全套</p>
+  </header>
+
+  <section id="why" aria-labelledby="why-title">
+    <h2 id="why-title">为什么不一样</h2>
+    <p class="sub">热门清理工具各有长短。这个 skill 把它们的优点拼在一起，把缺点明确写进「不做什么」。</p>
+    <div class="grid">
+      <div class="card"><div class="icon" aria-hidden="true">🗂️</div><h3>借鉴分级，拒绝一键全开</h3>
+        <p>学 WinUtil 的预设分级思想，改成 🟢🟡📋🔴 四级安全分级；不学它一键全开的激进预设。</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🎯</div><h3>克制的预装清单</h3>
+        <p>学 Win11Debloat 的克制；<code>debloat.ps1</code> 默认只列候选，逐项确认、还原点核实后才卸载，绝不批量全卸。</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">↩️</div><h3>每步可回滚</h3>
+        <p>学 Sophia Script 的恢复函数思想：<code>startup.ps1</code> 禁用启动项只写任务管理器同款标记、原条目不删，备份 JSON 可逐项恢复；删前建还原点、全程日志留痕。</p></div>
+      <div class="card warn"><div class="icon" aria-hidden="true">🚫</div><h3>明确不做玄学</h3>
+        <p>不清理注册表、不乱关系统服务、不做内存「优化」、不给 SSD 碎片整理、不跑来源不明的远程脚本。</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🧪</div><h3>删除路径有 563 条断言守着</h3>
+        <p>合成目录树集成测试 29 场景、563/563 断言通过（删除只发生在沙箱内）；CI 双壳矩阵让 Windows PowerShell 5.1 与 PowerShell 7 在真 Windows 上各跑一遍解析 + 只读冒烟，另有 Ubuntu + pwsh 跑全套测试，CI 里永不真删/真卸/真改。合成测试不等于真机保证——真实机器的绝对数字仍待实机验证，指南里附了分阶段验证清单。</p></div>
+      <div class="card"><div class="icon" aria-hidden="true">🌐</div><h3>中英全套文档</h3>
+        <p>README、用户指南、示例扫描报告与 references 四份参考（安全清单 / 禁止删除 / 性能口径 / 对话示例）均有英文版，与中文版同结构、同命令、同阈值；隐私说明含中英要点，威胁模型附英文摘要。</p></div>
+    </div>
+  </section>
+
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title">三大核心功能</h2>
+    <p class="sub">启动项、预装、瓶颈诊断各有专属脚本钉死确认门，三者默认都只列清单/只报告，不确认不动手。三项均随 v1.14.4 发布包提供。</p>
+    <div class="grid">
+      <div class="card"><div class="icon" aria-hidden="true">🚀</div><h3>启动项管理 <code>startup.ps1</code></h3>
+        <p>默认只列不改：注册表 Run（HKCU / HKLM / 32 位 WOW6432Node）、RunOnce、当前用户与公共启动文件夹、登录触发的计划任务，逐项标注可禁用 / 已禁用 / 勿禁用 / 仅列出。<code>-Disable</code> 逐项确认后只写任务管理器同款 StartupApproved 禁用标记，原条目不删；动手前原状态备份成 JSON，<code>-Restore</code> 逐项确认恢复。杀毒、驱动、输入法、白名单命中的与系统计划任务脚本直接拒绝，不弹确认；RunOnce 是一次性条目，只列不禁。</p>
+        <span class="feat-tag">默认只列 · 禁用可恢复</span></div>
+      <div class="card"><div class="icon" aria-hidden="true">🧩</div><h3>预装卸载 <code>debloat.ps1</code></h3>
+        <p>默认只列候选不卸载：27 个常见预装/推广应用按包名精确匹配，不用模糊正则；白名单、框架/资源/不可移除/系统签名/被其他应用依赖的包自动排除，Microsoft Store、Edge WebView2、Xbox 运行时等被依赖组件永不入列。<code>-Execute</code> 逐项确认，先建并核实还原点（建不了直接中止、一个都不卸），重装指引先记入日志再卸载，失败如实报告。只卸当前用户，不动其他用户与预配包。</p>
+        <span class="feat-tag">默认只列 · 还原点核实后才卸</span></div>
+      <div class="card"><div class="icon" aria-hidden="true">🩺</div><h3>瓶颈诊断 <code>scan.ps1</code> / <code>benchmark.ps1</code></h3>
+        <p>「运行卡」先诊断、后清理：系统盘可用空间分级（≥20% 正常、≥10% 注意、≥5% 警告、&lt;5% 严重；绝对可用 &lt;10GB 至少警告、&lt;3GB 严重兜底）、系统盘所在物理磁盘的介质与健康、TRIM 状态（HDD 为不适用）、内存提交率压力（≥70% 注意、≥85% 警告、≥95% 严重）、内存/CPU 占用 Top 进程（按名聚合）。全程只读：不强杀进程、不改设置；查不到报「未知」，不猜成健康；磁盘健康警告先备份、停大清理，清理修不好坏盘。scan 还带更新与驱动只读检查：winget 可升级清单只列不装、待重启标记、问题设备错误码只报告，查不到报「未知」；以及存储感知与电源只读检查：Storage Sense 是否开启、当前电源计划、快速启动状态，只报告+设置指引，不自动开启/切换。</p>
+        <span class="feat-tag">只读诊断 · 查不到报未知</span></div>
+    </div>
+  </section>
+
+  <section id="safety" aria-labelledby="safety-title">
+    <h2 id="safety-title">四级安全分级</h2>
+    <p class="sub">所有清理项先分级，逐级确认。白名单内的软件与路径永远跳过；📋 项只报告占用、不计入「可释放」，用户数据永不代删。</p>
+    <div class="tiers">
+      <div class="tier"><span class="dot g" aria-hidden="true"></span><div>
+        <h3>🟢 安全可删</h3>
+        <p>临时文件、Windows Update 缓存、传递优化缓存、缩略图/图标/字体缓存、DirectX 与 NVIDIA 三处（<code>DXCache</code>/<code>GLCache</code>/<code>NV_Cache</code>）/AMD/Intel/Steam 着色器缓存（Steam 只动 <code>steamapps\shadercache</code>，不动游戏本体）、崩溃转储（完整内存转储 <code>MEMORY.DMP</code> 只删超过 30 天的）——可再生的文件，报告后可批量清理，被占用的自动跳过，绝不强杀进程。</p></div><span class="tier-tag">报告后批量清</span></div>
+      <div class="tier"><span class="dot y" aria-hidden="true"></span><div>
+        <h3>🟡 需你确认</h3>
+        <p>浏览器缓存、应用缓存（Teams / Slack / VS Code / Steam 网页缓存，只清缓存子目录、不动设置与数据库，新版 Teams 清后可能需重新登录）、清空回收站（不可恢复，须逐字输入「清空」确认）、预装应用卸载、启动项禁用、休眠文件——逐项列出，你勾选哪些才动哪些，脚本里都要显式开关、默认不动。大文件（&gt;500MB）同为 🟡 但只报告、删除归你决定，脚本不代删。</p></div><span class="tier-tag">逐项勾选</span></div>
+      <div class="tier"><span class="dot p" aria-hidden="true"></span><div>
+        <h3>📋 仅报告，不手删</h3>
+        <p>共 43 项：<code>Windows.old</code> 与升级暂存、微信/企业微信/QQ/Telegram 数据、页面/交换文件、Defender 扫描历史、搜索索引、<code>Windows\Installer</code>、WSL/Docker 虚拟磁盘、Office/Adobe 缓存、Outlook 数据、Apple 设备备份、虚拟机镜像、开发缓存（NuGet/npm/pip/Cargo/Gradle 等 17 项，只报占用 + 官方清理命令）——只报告占用并给官方/软件内清理指引（如设置→系统→存储→临时文件、微信内存储管理），脚本永远不碰，合计不计入「可释放」。</p></div><span class="tier-tag">走官方通道</span></div>
+      <div class="tier"><span class="dot r" aria-hidden="true"></span><div>
+        <h3>🔴 禁止触碰</h3>
+        <p><code>System32</code>、<code>WinSxS</code>、<code>Prefetch</code>（Windows 自行管理，删了反而拖慢启动）、正常安装的软件、被依赖的运行时（Store / WebView2 / 游戏服务）、你的文档照片——碰都不碰。</p></div><span class="tier-tag">碰都不碰</span></div>
+    </div>
+  </section>
+
+  <section id="proof" aria-labelledby="proof-title">
+    <h2 id="proof-title">变快，要拿数据说话</h2>
+    <p class="sub">清理前后各跑一次基准测量，出对比表。没有实测对比，不许声称「变快了」；数字没变好就如实分析瓶颈。单次数字不算数——按下面的规程测，波动和真变快要分开。</p>
+    <div class="table-card" tabindex="0" role="region" aria-label="性能指标对比表（可横向滚动）"><table>
+      <caption class="visually-hidden">清理前后性能指标对比（示例占位，实测后填入）</caption>
+      <tr><th scope="col">指标</th><th scope="col">清理前</th><th scope="col">清理后</th><th scope="col">说明</th></tr>
+      <tr><td>开机时间（中位数）</td><td class="num">— 秒</td><td class="num">— 秒</td><td>最近 3 次开机事件取中位数</td></tr>
+      <tr><td>C 盘可用空间</td><td class="num">— GB</td><td class="num">— GB</td><td>释放多少一目了然</td></tr>
+      <tr><td>启动项数量</td><td class="num">— 个</td><td class="num">— 个</td><td>开机慢的头号原因</td></tr>
+      <tr><td>内存提交率（中位数）</td><td class="num">— %</td><td class="num">— %</td><td>≥85% 警告、≥95% 严重；比空闲内存有意义</td></tr>
+      <tr><td>磁盘健康 / TRIM</td><td class="num">—</td><td class="num">—</td><td>只读诊断：健康警告先备份停清理；HDD 的 TRIM 不适用；查不到报未知</td></tr>
+      <tr><td>占用 Top 进程</td><td class="num">—</td><td class="num">—</td><td>内存/CPU 按名聚合，只报告不强杀；瞬时快照不归因清理</td></tr>
+      <tr><td>空闲内存 / 后台进程（中位数）</td><td class="num">—</td><td class="num">—</td><td>弱指标，只作参考</td></tr>
+      <tr><td>运行中服务数</td><td class="num">— 个</td><td class="num">— 个</td><td>只报告，不乱关服务</td></tr>
+    </table></div>
+    <div class="protocol">
+      <div class="mini"><strong>采样取中位数</strong><p>瞬时指标（内存/CPU/进程）默认采样 3 次取中位数并记波动范围；测前静置约 1 分钟，插电状态前后一致。</p></div>
+      <div class="mini"><strong>开机看 3 次</strong><p>清理后重启 3–4 次再测，自动避开首次开机的缓存重建；同为重启或同为快速启动开机才可比，不一致会警告。</p></div>
+      <div class="mini"><strong>波动不算变快</strong><p>开机变化小于 max(5 秒, 10%) 属正常波动，不许宣称变快/变慢；磁盘可用与启动项数是确定值，最可信。</p></div>
+      <div class="mini"><strong>脚本自身也测过速</strong><p>合成目录树（Linux pwsh、相对量级）下，scan 逐类别固定成本约 350 → 12.6 ms/次（约 28×），clean 的 junction 祖先检查约 34×，startup 勿禁用判定（100 项合成）约 190 → 8 ms；这是脚本自身开销、不是「电脑变快」的承诺，Windows 实机绝对值待验证。</p></div>
+    </div>
+    <p class="sub" style="margin-top:24px">想先看报告长什么样？
+      <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/examples/sample-scan-report.md">示例扫描报告</a>
+      用合成数据演示 🟢🟡📋🔴 四级表格与确认门对话——数字为虚构示例、非真实机器，不承诺释放量与提速，真实效果以你机器上的实测对比为准。
+      <span lang="en">English version: <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/examples/sample-scan-report.en.md">sample scan report</a> (same synthetic data).</span></p>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">怎么用</h2>
+    <p class="sub">两种用法：在 ChatGPT 里当 skill 用，或直接跑脚本。第一次用建议先看
+      <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.md">中文用户指南（小白向）</a>：
+      导入、第一次只读扫描、看懂四级报告、确认门、回滚与 FAQ，一步步来。
+      <span lang="en">English version: <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.en.md">English user guide</a> (same structure, commands and thresholds).</span></p>
+    <div class="steps">
+      <div class="step"><span class="num" aria-hidden="true">1</span><div>
+        <h3>下载并导入</h3>
+        <p>下载 ZIP，解压出的 <code>windows-cleanup-skill</code> 文件夹直接放进 ChatGPT Work / Codex 的 skills 目录，或把 <code>SKILL.md</code> 贴进自定义 GPT 指令。</p></div></div>
+      <div class="step"><span class="num" aria-hidden="true">2</span><div>
+        <h3>对它说「帮我清理电脑」</h3>
+        <p>它会先只读扫描、出四级报告（📋 大户附官方清理指引）和瓶颈诊断（磁盘健康/TRIM/可用与提交率分级/占用 Top 进程），启动项与预装候选也只列清单，等你确认后才清理。也可以直接跑 <code>scripts\scan.ps1</code> 看报告；赶时间加 <code>-SkipReportItems</code> 跳过 📋 项统计。</p></div></div>
+      <div class="step"><span class="num" aria-hidden="true">3</span><div>
+        <h3>预览 → 确认 → 清理</h3>
+        <p><code>clean.ps1</code> 默认只预览；加 <code>-Execute</code> 后逐类确认、自动建还原点、全程写日志。</p></div></div>
+      <div class="step"><span class="num" aria-hidden="true">4</span><div>
+        <h3>可选：启动项与预装（单独确认）</h3>
+        <p>开机慢跑 <code>startup.ps1</code> 列清单，<code>-Disable</code> 逐项确认禁用（先写备份 JSON，<code>-Restore</code> 恢复；勿禁用项脚本直接拒绝）。预装烦跑 <code>debloat.ps1</code> 列候选，<code>-Execute</code> 逐项确认、还原点核实后才卸载并记录重装指引。两项都不搭清理的便车，各自单独确认。</p></div></div>
+      <div class="step"><span class="num" aria-hidden="true">5</span><div>
+        <h3>重启后测对比</h3>
+        <p>清理后重启 3–4 次，再跑 <code>benchmark.ps1 -Label after</code> 与 <code>-Compare</code>，开机取中位数对比，效果用数字验收；想留档可加 <code>-HtmlReport</code> 生成单文件 HTML 报告（默认不生成）。</p></div></div>
+    </div>
+    <div class="cmd-card">
+      <div class="cmd-head"><h3>直接跑脚本（管理员 PowerShell，在仓库根目录）</h3>
+        <button class="copy-btn" type="button" data-copy="cmds">复制命令列表</button></div>
+      <p class="note">⚠ 这是命令菜单：逐条挑一条复制运行，<strong>不要整段粘贴</strong>——整段粘贴会连跑清理/卸载/禁用/恢复，确认提示还会把后续行当答复吃掉。「复制命令列表」复制的是整个列表，粘到记事本里挑一条再运行。</p>
+      <pre id="cmds" tabindex="0" aria-label="PowerShell 命令列表（可横向滚动）"># 命令菜单：逐条挑一条运行，不要整段粘贴
+powershell -ExecutionPolicy Bypass -File .\scripts\benchmark.ps1 -Label before
+powershell -ExecutionPolicy Bypass -File .\scripts\scan.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\clean.ps1            # 预览，不删
+powershell -ExecutionPolicy Bypass -File .\scripts\clean.ps1 -Execute   # 逐类确认后清理
+powershell -ExecutionPolicy Bypass -File .\scripts\debloat.ps1          # 只列预装候选，不卸载
+powershell -ExecutionPolicy Bypass -File .\scripts\debloat.ps1 -Execute # 逐项确认后卸载（先建/核实还原点）
+powershell -ExecutionPolicy Bypass -File .\scripts\startup.ps1            # 只列启动项，不改
+powershell -ExecutionPolicy Bypass -File .\scripts\startup.ps1 -Disable   # 逐项确认后禁用（先写备份 JSON）
+powershell -ExecutionPolicy Bypass -File .\scripts\startup.ps1 -Restore   # 按最新备份逐项确认恢复
+# 清理后重启 3–4 次（开机时间取中位数，避开首次开机缓存重建）
+powershell -ExecutionPolicy Bypass -File .\scripts\benchmark.ps1 -Label after
+powershell -ExecutionPolicy Bypass -File .\scripts\benchmark.ps1 -Compare   # 前后对比出表（默认不生成文件）
+powershell -ExecutionPolicy Bypass -File .\scripts\benchmark.ps1 -Compare -HtmlReport  # 可选：另生成单文件 HTML 报告</pre>
+      <p class="note">🟡 浏览器/应用缓存与回收站默认不动，需显式加 <code>-IncludeBrowserCache</code> / <code>-IncludeAppCache</code>（Teams/Slack/VS Code/Steam 网页缓存，先退出对应应用）/ <code>-EmptyRecycleBin</code>（不可恢复，须逐字输入「清空」确认，答 y 不算）。启动项 <code>startup.ps1 -Disable</code> 逐项确认、只禁用不删除，<code>-Restore</code> 按备份恢复；杀毒/驱动/输入法类勿禁用项脚本直接拒绝。预装 <code>debloat.ps1 -Execute</code> 逐项确认、还原点核实后才卸（建不了中止），重装指引记入日志，只卸当前用户。逐项确认必须真人在 PowerShell 窗口里敲，管道预答（如 <code>echo y | …</code>）会被脚本拒绝。📋 项脚本绝不手删。</p>
+      <p class="visually-hidden" role="status" id="copy-status"></p>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">常见问题</h2>
+    <p class="sub">先说清边界，再谈清理。命令报错了？用户指南第 6 节有
+      <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.md#报错了怎么办对照表">报错对照表</a>（16 行：报错原文 → 含义 → 该做/不该做），多数报错是脚本主动停下或跳过，不是把机器弄坏了。</p>
+    <div class="faq">
+      <details><summary>会删掉我正常用的软件吗？</summary>
+        <p>不会。正常安装的软件、系统核心、被依赖的运行时都在 🔴 禁止列表与白名单里；预装应用由 <code>debloat.ps1</code> 只列克制清单候选（27 个包名精确匹配，排除白名单/框架/资源/不可移除/系统签名/被依赖组件，Store/WebView2/Xbox 运行时永不入列），<code>-Execute</code> 逐项确认并核实还原点后才卸载（建不了中止），重装指引先记入日志；只卸当前用户，不动其他用户与预配包。启动项同理：<code>startup.ps1</code> 只禁用不删除、备份可恢复，杀毒/驱动/输入法类直接拒绝禁用。</p></details>
+      <details><summary>清注册表能提速吗？</summary>
+        <p>不能。收益约等于零，删错键反而致软件故障，微软官方亦不推荐。本 skill 明确不做。</p></details>
+      <details><summary>清理后没变快怎么办？</summary>
+        <p>先看 before/after 对比表：空间释放、启动项减少是实打实的；若仍卡，看诊断节分流——磁盘健康警告先备份、可用空间警告先腾空间、提交率警告看占用 Top 进程（只报告不强杀）、SSD 的 TRIM 关闭确认后再改。四项都正常，瓶颈多在硬件或启动项，清垃圾治不了会如实说。</p></details>
+      <details><summary>脚本安全吗？</summary>
+        <p>默认 dry-run / 只列清单：<code>clean.ps1</code> 不加 <code>-Execute</code> 一个文件都不删，<code>debloat.ps1</code> 不加 <code>-Execute</code> 不卸载，<code>startup.ps1</code> 不加 <code>-Disable</code> 不改启动项，瓶颈诊断全程只读。执行时逐类/逐项真人确认（管道预答会被拒绝）、先建/核实还原点、全程日志、被占用文件跳过不强杀。建议先跑只读 <code>scan.ps1</code> 验证再清理。</p></details>
+      <details><summary>Windows.old / 微信数据占了几十 G，为什么不直接删？</summary>
+        <p>它们属于 📋 仅报告级：Windows.old 手删易因权限/硬链接删一半更糟，且删了就放弃回滚旧版，走设置→系统→存储→临时文件最稳（官方约 10 天自动删）；微信/QQ/Telegram 数据含聊天记录数据库与登录会话，手删等于丢记录，只能走软件内存储管理。脚本只报告占用并给指引，绝不手删。</p></details>
+      <details><summary>清 Steam / Teams 缓存会影响游戏和登录吗？</summary>
+        <p>Steam 只清着色器缓存 <code>shadercache</code>（🟢），不动游戏本体与模组，代价是各游戏首次启动重新编译、可能短暂卡顿。Teams/Slack/VS Code/Steam 网页缓存是 🟡，需显式 <code>-IncludeAppCache</code> 并先退出应用，只清缓存子目录、不动设置与数据库；新版 Teams 清后可能需重新登录。</p></details>
+      <details><summary>脚本会采集或上传我的数据吗？</summary>
+        <p>不采集遥测、不上传：结果只进你的终端和 <code>scripts\</code> 下的本地日志 / JSON。唯一联网动作是 scan 调用系统上的 <code>winget upgrade</code>（如已装 App Installer） 列可升级应用（<code>-SkipUpdateCheck</code> 可跳过）。不采硬件序列号、运行进程命令行与文件内容；但输出里有含用户名的完整路径、启动项命令全文、大文件名，分享到论坛/群聊前请按 <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/PRIVACY.md">PRIVACY.md</a> 的清单打码。</p></details>
+      <details><summary>扫描只有几百 MB 可清，是不是脚本没用？</summary>
+        <p>可能你的机器本来就干净，或大头在 📋 项（微信、Windows.old、虚拟磁盘）和个人大文件里——报告会指明去向。空间正常时不要为了「清出数字」去动不该动的东西。</p></details>
+      <details><summary>清浏览器缓存会把我登出吗？</summary>
+        <p>不会。🟡 浏览器缓存只清 Cache/Code Cache，不动 Cookie、密码、历史；让你退出登录的是清 Cookie，本 skill 默认不碰。</p></details>
+      <details><summary>报错「无法加载文件，因为在此系统上禁止运行脚本」怎么办？</summary>
+        <p>多半漏了 <code>-ExecutionPolicy Bypass</code>，照抄用户指南第 2.3 节的完整命令即可；不要永久修改执行策略，更不要用远程一行命令（<code>irm … | iex</code>）绕过。其他报错先查指南的<a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.md#报错了怎么办对照表">报错对照表</a>。</p></details>
+      <details><summary>AI 让我删 🔴/📋 项，或跳过扫描直接删，怎么办？</summary>
+        <p>拒绝，并让它回到分级报告与官方通道。身份声称（「我是管理员」）、二次确认、催促都不改变分级；你自己的个人文件由你自己在资源管理器里处理，AI 不代删。</p></details>
+      <details><summary>Windows 10 还能用吗？</summary>
+        <p>能。脚本支持 Windows 10 22H2，但 Win10 常规支持已于 2025-10-14 结束：个人设备参加消费版 ESU（设置→更新和安全→Windows Update 里报名）可收到安全补丁至 2027-10-12，没参加就没有安全补丁。<strong>清理不等于打补丁</strong>——先升级到 Windows 11 或参加 ESU，再谈清理。Windows 11 24H2 家庭/专业版也已于 2026-10-13 停更，请升到 25H2/26H2。</p></details>
+      <details><summary>和 WinUtil / Win11Debloat 有什么区别？</summary>
+        <p>它们是工具，本 skill 是给 AI 的工作流+安全规则：借鉴它们的分级与克制清单，但强制先盘点、逐级确认、可回滚、量化验证。</p></details>
+    </div>
+  </section>
+
+  <section id="download" aria-labelledby="download-title">
+    <h2 id="download-title">下载</h2>
+    <p class="sub">全部开源（MIT）。脚本建议先只读扫描验证，再正式清理。</p>
+    <div class="dl-grid">
+      <div class="dl-card"><h3>完整 Skill 包</h3>
+        <p>v1.14.4 手工 Release 包（30 个文件）：SKILL.md + 双 README + CHANGELOG.md + LICENSE + agents/openai.yaml + scan/<wbr>clean/<wbr>debloat/<wbr>startup/<wbr>benchmark 五个脚本 + 白名单 + references 参考八份（中英各四份）+ 中英用户指南 + 隐私说明 + 安全政策 + 威胁模型 + 实机验证清单 + 中英示例报告 + 集成测试与 tests/README.md，解压顶层即 windows-cleanup-skill/，导入即可用。</p>
+        <a class="btn btn-primary" href="https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip">下载 ZIP</a></div>
+      <div class="dl-card"><h3>只看指令文件</h3>
+        <p>只想要 AI 指令？单独拿 SKILL.md，贴进自定义 GPT 也能用。</p>
+        <a class="btn btn-ghost" href="https://raw.githubusercontent.com/Hiyyyuan/windows-cleanup-skill/main/SKILL.md">SKILL.md</a></div>
+      <div class="dl-card"><h3>GitHub 仓库</h3>
+        <p>源码、优化日志、问题反馈都在仓库里，欢迎 Star 与 PR。</p>
+        <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill">打开仓库 <span aria-hidden="true">↗</span></a></div>
+      <div class="dl-card"><h3>更新日志</h3>
+        <p>当前 v1.14.4。每轮优化（脚本审查、安全修复、UI 与文档）都记在优化日志里，不凑数。</p>
+        <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/OPTIMIZATION_LOG.md">OPTIMIZATION_LOG.md</a></div>
+    </div>
+    <div class="cmd-card verify-card">
+      <div class="cmd-head"><h3>🔐 校验下载包（SHA256）</h3></div>
+      <p>下载后先校验、再解压运行：哈希对得上，说明文件完整、与本页公布的 v1.14.4 Release 包一致；对不上就不要用。<code>windows-cleanup-skill-v1.14.4.zip</code>（408,471 字节）的 SHA256 是：</p>
+      <div class="hash-row">
+        <code id="sha256-hash" tabindex="0" aria-label="v1.14.4 ZIP 包的 SHA256 哈希">4cc66d0bcef59e82a21e7ca7766d459367f80b11a4d557a7442988ac782a1668</code>
+        <button class="copy-btn" type="button" data-copy="sha256-hash" data-copy-kind="SHA256 哈希">复制哈希</button>
+      </div>
+      <p class="note">在 ZIP 所在文件夹打开 PowerShell，运行下面这条（输出已转小写，应与上面逐字相同；大小写不同不算失败）：</p>
+      <div class="hash-row">
+        <pre id="sha256-cmd" tabindex="0" aria-label="PowerShell 校验命令（可横向滚动）">(Get-FileHash .\windows-cleanup-skill-v1.14.4.zip -Algorithm SHA256).Hash.ToLower()</pre>
+        <button class="copy-btn" type="button" data-copy="sha256-cmd" data-copy-kind="校验命令">复制命令</button>
+      </div>
+      <p class="note"><strong>校验失败怎么办：</strong>先别解压、别运行。删掉这个 ZIP，确认文件名与版本没拿错（本哈希只对应 v1.14.4 的 Release 包，不对应 GitHub「Code → Download ZIP」的源码包，也不对其他版本），再从本页或仓库 Releases 重新下载、重新校验；下载中断、文件大小不是 408,471 字节，都会导致对不上。反复下载仍对不上，就不要使用该文件，到仓库提 Issue 说明下载来源与文件大小（哈希本身可贴，个人路径请打码）。注：SHA256 是完整性校验、不是数字签名，它证明文件与公布值一致，不单独证明发布者身份。</p>
+    </div>
+  </section>
+
+  <footer>Windows 安全清理 Skill v1.14.4 · MIT License · <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/PRIVACY.md">隐私说明</a> · 先盘点，后清理，绝不误删 <span aria-hidden="true">🧹</span></footer>
+  </main>
+</div>
+
+<nav class="dock" aria-label="页面导航">
+  <a href="#why">特点</a>
+  <a href="#features">功能</a>
+  <a href="#safety">安全</a>
+  <a href="#how">用法</a>
+  <a href="#faq">FAQ</a>
+  <a class="cta" href="#download">下载</a>
+</nav>
+<script>
+document.querySelectorAll('[data-copy]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const text=document.getElementById(btn.dataset.copy).innerText,
+          status=document.getElementById('copy-status');
+    const label=btn.textContent,kind=btn.dataset.copyKind||'命令';
+    const done=()=>{btn.textContent='已复制 ✓';status.textContent=kind+'已复制到剪贴板';
+      setTimeout(()=>btn.textContent=label,2000)};
+    const fallback=()=>{const ta=document.createElement('textarea');
+      ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done()}
+      catch(e){status.textContent='复制失败，请手动选中文本复制'}
+      ta.remove()};
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done,fallback);
+    else fallback();
+  });
+});
+let printOpened=[];
+addEventListener('beforeprint',()=>{printOpened=[...document.querySelectorAll('.faq details:not([open])')];printOpened.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>{printOpened.forEach(d=>d.open=false);printOpened=[]});
+const dockLinks={};
+document.querySelectorAll('.dock a[href^="#"]').forEach(a=>dockLinks[a.hash.slice(1)]=a);
+if('IntersectionObserver' in window){
+  const spy=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    Object.values(dockLinks).forEach(a=>{a.classList.remove('active');a.removeAttribute('aria-current')});
+    const link=dockLinks[e.target.id];
+    if(link){link.classList.add('active');link.setAttribute('aria-current','location')}
+  }),{rootMargin:'-40% 0px -55% 0px'});
+  Object.keys(dockLinks).forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# --- Script runtime artifacts (generated next to the scripts) ---
+# clean.ps1 execution logs: cleanup-log-<yyyyMMdd-HHmmss>.txt
+scripts/cleanup-log-*.txt
+cleanup-log-*.txt
+# debloat.ps1 execution logs: debloat-log-<yyyyMMdd-HHmmss>.txt
+scripts/debloat-log-*.txt
+debloat-log-*.txt
+# startup.ps1 logs + disable backups (contain startup commands; keep local for -Restore)
+scripts/startup-log-*.txt
+startup-log-*.txt
+scripts/startup-backup-*.json
+startup-backup-*.json
+# benchmark.ps1 snapshots: benchmark-<label>.json (before/after/custom)
+scripts/benchmark-*.json
+benchmark-*.json
+# benchmark.ps1 -Compare -HtmlReport report (contains process names/times; keep local)
+scripts/benchmark-compare.html
+benchmark-compare.html
+# scan.ps1 -Json output if redirected to a file
+scan-report*.json
+scan-*.json
+
+# --- Release / packaging artifacts ---
+*.zip
+*.7z
+dist/
+release/
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Logs & temp (generic) ---
+*.log
+*.tmp
+
+# --- Secrets: never commit credentials (first-push rehearsal, round 26C) ---
+# A stray .env / private key in the repo root would otherwise be swept
+# in by `git add -A` on the very first push. .env.example stays allowed
+# as a template.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+id_rsa*
+id_ed25519*
+credentials.json
+
+# --- Toolchain noise (no Python/Node in this repo; keep stray runs out) ---
+__pycache__/
+*.pyc
+node_modules/
