@@ -49,7 +49,7 @@ jobs:
     steps:
       # 第三方 action 钉全长 commit SHA（tag 可被移动），版本写注释里，
       # 由 Dependabot（.github/dependabot.yml）提更新 PR 人工审。
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -124,7 +124,7 @@ jobs:
             label: PowerShell 7
             expect-prefix: "7."
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
