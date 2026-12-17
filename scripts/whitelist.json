@@ -1,0 +1,32 @@
+{
+  "_comment": "白名单：以下路径/软件永远跳过清理。用户说'这个别动'时把路径加进 protectedPaths，写 C:\\ 开头的绝对路径（反斜杠要双写 \\\\；正斜杠/包围引号脚本会自动修复）。相对路径/UNC/环境变量名拼错/含通配符（*?）/ADS冒号/保留设备名（CON等）/8.3短名（WINDOW~1，PROGRA~1/2除外）的条目无法识别：scan 会逐条告警、clean 执行模式会直接中止，不会静默忽略。重要路径不要用 %TEMP% 这类变量写法——变量被改指向时保护会跟着漂移，用绝对路径。不要把 C:\\Windows、C:\\Users 这类大目录加进来——类别根目录在它里面会被整类跳过。把某个缓存目录下的子目录加进来只跳过该子目录（空目录也受保护），不影响同类其他文件；与内置保护重复的条目（如 Program Files）无害，不会误拦 Steam shadercache 等已知缓存。protectedApps 写应用包名全名（精确匹配，如 Microsoft.BingWeather，不支持通配符），其中的应用不会出现在 scan/debloat 预装卸载候选里；protectedStartupKeywords 命中的启动项会在 scan 清单标注「白名单保护-勿禁用」，startup.ps1 会直接拒绝禁用（另有内置杀毒/驱动/输入法勿禁用名单）；短关键词（≤4 字符，如 AMD）按词边界匹配，不会因路径含 ProgramData 而误判；关键词须为具体软件名，exe/windows/microsoft 等通用词、单字、含路径分隔符的词会被拒绝（会把全部启动项变成勿禁用）。protectedPaths 不要写驱动器根（如 C:\\\\），会被拒绝；护住关键目录整目录的过宽条目会告警。文件超过 1MB、条目超过 1000 条或出现重复键会被当损坏处理。编辑后请以 UTF-8 保存（脚本按 UTF-8 读取；存成 GBK/ANSI 会让中文路径乱码失效，含乱码字符的条目执行模式会中止）。系统盘不是 C: 时出厂 C:\\ 条目只是额外保护，内置保护按实际系统盘（SystemRoot）推导，无需改；自己加的路径写实际盘符。脚本另有内置保护名单，本文件损坏时 clean.ps1/debloat.ps1 执行模式与 startup.ps1 改动模式会中止。 / Whitelist: never touched by cleanup.",
+  "protectedApps": [
+    "Microsoft.WindowsStore",
+    "Microsoft.DesktopAppInstaller",
+    "Microsoft.EdgeWebView2Runtime",
+    "Microsoft.XboxGamingOverlay",
+    "Microsoft.GamingServices"
+  ],
+  "protectedPaths": [
+    "C:\\Windows\\System32",
+    "C:\\Windows\\SysWOW64",
+    "C:\\Windows\\WinSxS",
+    "C:\\Windows\\Installer",
+    "C:\\Program Files",
+    "C:\\Program Files (x86)",
+    "C:\\PROGRA~1",
+    "C:\\PROGRA~2",
+    "C:\\System Volume Information",
+    "C:\\Recovery",
+    "C:\\$Recycle.Bin"
+  ],
+  "protectedStartupKeywords": [
+    "SecurityHealth",
+    "Windows Defender",
+    "Realtek",
+    "NVIDIA",
+    "AMD",
+    "Intel",
+    "ctfmon"
+  ]
+}
