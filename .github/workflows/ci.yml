@@ -1,0 +1,136 @@
+# CI —— 推送到 GitHub 后自动生效（push / PR / 手动触发）。
+#
+# 两条线分工（第 20 轮 C 复审后定版）：
+#   1. Ubuntu + pwsh 7：全套集成测试。tests/Invoke-IntegrationTests.ps1 把
+#      Windows 脚本复制进合成目录树沙箱、做带锚点断言的路径变换后实跑
+#      （见 tests/README.md），删除只发生在沙箱内。
+#   2. Windows 双壳矩阵：系统自带 Windows PowerShell 5.1（powershell.exe）
+#      与 PowerShell 7（pwsh）各跑一遍同一套解析检查 + 只读/预览冒烟
+#      （.github/actions/windows-smoke），抓 PS7-only 语法、编码（BOM）与
+#      双壳运行时差异——这正是用户真实环境。
+#   全套集成测试不在 Windows 上跑，也不要试图搬过去：沙箱靠路径变换 +
+#   环境变量重定向，但注册表、GetFolderPath 已知文件夹、回收站盘符、
+#   还原点、计划任务、Appx 这些系统面不吃环境变量，在 Windows 上会碰到
+#   runner 的真实系统（真建还原点、真读/写 StartupApproved、Steam 注册表
+#   路径指到沙箱外等）；出厂脚本又刻意不留测试绕过开关（CONTRIBUTING
+#   红线）。所以集成测试在 Windows 上主动 exit 2 拒绝，双壳冒烟里有一步
+#   专门锁这条守卫。CI 永不跑 -Execute 真删/真卸/真改。
+#
+# 缓存：无。没有第三方依赖要装（pwsh 双 runner 均预装、无 PS 模块），
+# 加 actions/cache 只会多一层供应链面、省不下时间，故不加。
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# CI 只读仓库，不需要任何写权限；checkout 也不把 token 留在 .git/config
+# 里（persist-credentials: false），冒烟跑的是仓库脚本，拿不到凭证。
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  POWERSHELL_TELEMETRY_OPTOUT: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  # ---- 全套集成测试：合成目录树实跑 clean/scan（删除只发生在沙箱内）----
+  integration-tests:
+    name: Integration tests (Ubuntu + pwsh)
+    runs-on: ubuntu-latest
+    # 本地实测全套约 2-4 分钟；10 分钟是挂死熔断，不是目标时长。
+    timeout-minutes: 10
+    steps:
+      # 第三方 action 钉全长 commit SHA（tag 可被移动），版本写注释里，
+      # 由 Dependabot（.github/dependabot.yml）提更新 PR 人工审。
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Assert pwsh 7
+        shell: pwsh
+        run: |
+          $v = $PSVersionTable.PSVersion
+          Write-Host "PowerShell $v ($($PSVersionTable.PSEdition))"
+          if ($v.Major -ne 7) {
+            Write-Host "::error::Expected PowerShell 7 on the Ubuntu runner, got $v."
+            exit 1
+          }
+
+      - name: Guard — CI must never run real cleanup
+        shell: pwsh
+        # 自检：扫 workflow 与 composite action 的非注释行，出现真删/真卸/
+        # 真改的参数或命令就变红。防以后有人图省事往 CI 里加真执行，
+        # 也防 pull_request_target 这类带写权限 token 跑 PR 代码的触发器混入。
+        # 危险词在下面拆开拼，避免自检扫到自己这一行而误报。
+        run: |
+          $danger = @(
+            ('-' + 'Execute'), ('-' + 'Disable'), ('-' + 'Restore'),
+            ('-' + 'EmptyRecycleBin'), ('Clear-' + 'RecycleBin'),
+            ('Remove-' + 'AppxPackage'), ('Checkpoint-' + 'Computer'),
+            ('Disable-' + 'ScheduledTask'), ('Enable-' + 'ScheduledTask'),
+            ('pull_request' + '_target')
+          )
+          $files = Get-ChildItem -Path .github/workflows, .github/actions `
+            -Recurse -Filter *.yml -File
+          if (-not $files) { Write-Host "::error::No workflow/action YAML found"; exit 1 }
+          $bad = $false
+          foreach ($f in $files) {
+            $lineNo = 0
+            foreach ($line in (Get-Content -LiteralPath $f.FullName -Encoding UTF8)) {
+              $lineNo++
+              if ($line.TrimStart().StartsWith('#')) { continue }
+              foreach ($token in $danger) {
+                if ($line.Contains($token)) {
+                  $bad = $true
+                  Write-Host "::error file=$($f.FullName),line=$lineNo::Forbidden in CI (real cleanup / privileged trigger): $token"
+                }
+              }
+            }
+          }
+          if ($bad) { exit 1 }
+          Write-Host "CI safety guard OK: no real-cleanup invocation in workflow/action YAML."
+
+      - name: Run integration tests
+        shell: pwsh
+        timeout-minutes: 8
+        # 退出码 0 = 全部通过；任一断言失败或框架异常中断退出码 1 并列出原因
+        run: ./tests/Invoke-IntegrationTests.ps1
+
+  # ---- Windows 双壳：PS 5.1 与 pwsh 7 各跑解析 + 只读冒烟（同一套步骤）----
+  windows-smoke:
+    name: Windows smoke (${{ matrix.label }})
+    runs-on: windows-latest
+    # scan 内 winget 清单自带 60 秒上限，其余冒烟均为秒级；
+    # 10 分钟是挂死熔断，给慢 runner 留足余量。
+    timeout-minutes: 10
+    strategy:
+      # 一条腿红了另一条照跑完，双壳结果一次看全
+      fail-fast: false
+      matrix:
+        include:
+          - shell: powershell
+            exe: powershell
+            label: Windows PowerShell 5.1
+            expect-prefix: "5.1."
+          - shell: pwsh
+            exe: pwsh
+            label: PowerShell 7
+            expect-prefix: "7."
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/windows-smoke
+        with:
+          shell: ${{ matrix.shell }}
+          exe: ${{ matrix.exe }}
+          label: ${{ matrix.label }}
+          expect-prefix: ${{ matrix.expect-prefix }}
