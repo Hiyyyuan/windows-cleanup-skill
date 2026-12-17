@@ -1,0 +1,10 @@
+# 只盯 GitHub Actions 依赖（ci.yml 里钉了全长 commit SHA 的 checkout）：
+# SHA 钉死防 tag 被移动，但也冻结了安全修复，所以要有人提更新——
+# Dependabot 每周提 PR，人工看过再合。仓库没有其他包管理器依赖。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
