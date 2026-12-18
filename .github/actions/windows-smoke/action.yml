@@ -11,6 +11,12 @@
 # 这些系统面不吃环境变量重定向，在 Windows 上会碰到 runner 的真实系统
 # （详见 OPTIMIZATION_LOG 第 20 轮 C）；出厂脚本又刻意不留测试绕过开关。
 # 所以集成测试在 Windows 上主动 exit 2 拒绝，本 action 把这条守卫也锁进 CI。
+#
+# 编码红线（CI 首跑实证）：run: 内联脚本由 runner 写成无 BOM 临时 .ps1，
+# PS5.1 按 ANSI 解码，中文/破折号会乱码甚至把字符串引号解成弯引号导致
+# ParserError。所以 run: 块内只许 ASCII：中文输出标记一律写成正则
+# \uXXXX 转义（.NET 正则可识别），注释也只写 ASCII。YAML 注释与 step
+# name 不进脚本文件，不受此限。
 name: Windows smoke (parse + read-only)
 description: Parse all scripts and run read-only/dry-run smoke under one PowerShell shell (5.1 or 7).
 
@@ -38,9 +44,9 @@ runs:
         SHELL_LABEL: ${{ inputs.label }}
       run: |
         $v = $PSVersionTable.PSVersion.ToString()
-        Write-Host "PowerShell $v ($($PSVersionTable.PSEdition)) — $env:SHELL_LABEL"
+        Write-Host "PowerShell $v ($($PSVersionTable.PSEdition)) -- $env:SHELL_LABEL"
         if (-not $v.StartsWith($env:EXPECT_PREFIX)) {
-          Write-Host "::error::Expected $env:SHELL_LABEL (version prefix $env:EXPECT_PREFIX), got $v — this job must not silently run under the other shell."
+          Write-Host "::error::Expected $env:SHELL_LABEL (version prefix $env:EXPECT_PREFIX), got $v -- this job must not silently run under the other shell."
           exit 1
         }
 
@@ -70,7 +76,7 @@ runs:
           $bytes = [IO.File]::ReadAllBytes($f.FullName)
           if ($bytes.Length -lt 3 -or $bytes[0] -ne 0xEF -or $bytes[1] -ne 0xBB -or $bytes[2] -ne 0xBF) {
             $failed = $true
-            Write-Host "::error file=$($f.FullName)::Missing UTF-8 BOM — PS5.1 will mis-decode the Chinese text."
+            Write-Host "::error file=$($f.FullName)::Missing UTF-8 BOM -- PS5.1 will mis-decode the Chinese text."
           }
         }
         if ($failed) { exit 1 }
@@ -106,6 +112,15 @@ runs:
       # 所以它必须 exit 2 拒绝。谁要是把这道门拆了想在 Windows 上真跑，
       # 先在这里变红，逼他重新做安全审查（见文件头注释）。
       run: |
+        # Child exit codes are checked explicitly below, so do not let the
+        # runner-injected ErrorActionPreference / native-command preference
+        # (pwsh 7) throw on a non-zero child exit before the check runs --
+        # the guard step expects exit 2. UTF-8 console so the child's
+        # Chinese output is decoded correctly under PS5.1 (ANSI default).
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+        $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File tests/Invoke-IntegrationTests.ps1 2>&1 | Out-String
         Write-Host $out
@@ -113,7 +128,7 @@ runs:
           Write-Host "::error::Integration tests on Windows must exit 2 (refuse), got $LASTEXITCODE"
           exit 1
         }
-        if ($out -notmatch '本测试为 Linux/pwsh 设计') {
+        if ($out -notmatch '\u672c\u6d4b\u8bd5\u4e3a Linux/pwsh \u8bbe\u8ba1') {
           Write-Host "::error::Integration tests refusal marker missing"
           exit 1
         }
@@ -124,16 +139,25 @@ runs:
         SHELL_EXE: ${{ inputs.exe }}
       # 只读扫描；跳过 📋 大目录与大文件清单以控制时长。绝不在 CI 里真清理。
       run: |
+        # Child exit codes are checked explicitly below, so do not let the
+        # runner-injected ErrorActionPreference / native-command preference
+        # (pwsh 7) throw on a non-zero child exit before the check runs --
+        # the guard step expects exit 2. UTF-8 console so the child's
+        # Chinese output is decoded correctly under PS5.1 (ANSI default).
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+        $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File scripts/scan.ps1 -SkipReportItems -SkipLargeFiles 2>&1 | Out-String
         Write-Host $out
         if ($LASTEXITCODE -ne 0) { Write-Host "::error::scan.ps1 exited $LASTEXITCODE"; exit 1 }
-        if ($out -notmatch '扫描完成') {
+        if ($out -notmatch '\u626b\u63cf\u5b8c\u6210') {
           Write-Host "::error::scan.ps1 output is missing the completion marker"
           exit 1
         }
-        # 只读瓶颈诊断节必须在（第7轮C）：健康/TRIM/Top 进程在真实 Windows 上查询
-        if ($out -notmatch '磁盘健康与瓶颈诊断（只读，只报告不强杀）') {
+        # Diagnostics section must be present (marker is \u-escaped, see header)
+        if ($out -notmatch '\u78c1\u76d8\u5065\u5eb7\u4e0e\u74f6\u9888\u8bca\u65ad\uff08\u53ea\u8bfb\uff0c\u53ea\u62a5\u544a\u4e0d\u5f3a\u6740\uff09') {
           Write-Host "::error::scan.ps1 output is missing the diagnostics section"
           exit 1
         }
@@ -144,15 +168,24 @@ runs:
         SHELL_EXE: ${{ inputs.exe }}
       # 不加真删开关 = dry-run 预览。断言预览标记存在，防止默认行为被改成真删。
       run: |
+        # Child exit codes are checked explicitly below, so do not let the
+        # runner-injected ErrorActionPreference / native-command preference
+        # (pwsh 7) throw on a non-zero child exit before the check runs --
+        # the guard step expects exit 2. UTF-8 console so the child's
+        # Chinese output is decoded correctly under PS5.1 (ANSI default).
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+        $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File scripts/clean.ps1 2>&1 | Out-String
         Write-Host $out
         if ($LASTEXITCODE -ne 0) { Write-Host "::error::clean.ps1 exited $LASTEXITCODE"; exit 1 }
-        if ($out -notmatch 'dry-run 预览（不删除）') {
-          Write-Host "::error::clean.ps1 default run is not marked dry-run — refusing to pass CI"
+        if ($out -notmatch 'dry-run \u9884\u89c8\uff08\u4e0d\u5220\u9664\uff09') {
+          Write-Host "::error::clean.ps1 default run is not marked dry-run -- refusing to pass CI"
           exit 1
         }
-        if ($out -notmatch '这是预览，没有删除任何文件') {
+        if ($out -notmatch '\u8fd9\u662f\u9884\u89c8\uff0c\u6ca1\u6709\u5220\u9664\u4efb\u4f55\u6587\u4ef6') {
           Write-Host "::error::clean.ps1 dry-run completion marker missing"
           exit 1
         }
@@ -164,12 +197,21 @@ runs:
       # 不加真卸开关 = 只列候选。断言「未卸载任何应用」标记，防默认行为被改成真卸。
       # pwsh 7 下 Get-AppxPackage 可能不可用，脚本会明说并以同一标记收尾，仍应绿。
       run: |
+        # Child exit codes are checked explicitly below, so do not let the
+        # runner-injected ErrorActionPreference / native-command preference
+        # (pwsh 7) throw on a non-zero child exit before the check runs --
+        # the guard step expects exit 2. UTF-8 console so the child's
+        # Chinese output is decoded correctly under PS5.1 (ANSI default).
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+        $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File scripts/debloat.ps1 2>&1 | Out-String
         Write-Host $out
         if ($LASTEXITCODE -ne 0) { Write-Host "::error::debloat.ps1 exited $LASTEXITCODE"; exit 1 }
-        if ($out -notmatch '未卸载任何应用') {
-          Write-Host "::error::debloat.ps1 default run is not list-only — refusing to pass CI"
+        if ($out -notmatch '\u672a\u5378\u8f7d\u4efb\u4f55\u5e94\u7528') {
+          Write-Host "::error::debloat.ps1 default run is not list-only -- refusing to pass CI"
           exit 1
         }
 
@@ -179,12 +221,21 @@ runs:
         SHELL_EXE: ${{ inputs.exe }}
       # 不加禁用/恢复开关 = 只列启动项。断言「未改动任何启动项」标记，防默认行为被改成真改。
       run: |
+        # Child exit codes are checked explicitly below, so do not let the
+        # runner-injected ErrorActionPreference / native-command preference
+        # (pwsh 7) throw on a non-zero child exit before the check runs --
+        # the guard step expects exit 2. UTF-8 console so the child's
+        # Chinese output is decoded correctly under PS5.1 (ANSI default).
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+        $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File scripts/startup.ps1 2>&1 | Out-String
         Write-Host $out
         if ($LASTEXITCODE -ne 0) { Write-Host "::error::startup.ps1 exited $LASTEXITCODE"; exit 1 }
-        if ($out -notmatch '未改动任何启动项') {
-          Write-Host "::error::startup.ps1 default run is not list-only — refusing to pass CI"
+        if ($out -notmatch '\u672a\u6539\u52a8\u4efb\u4f55\u542f\u52a8\u9879') {
+          Write-Host "::error::startup.ps1 default run is not list-only -- refusing to pass CI"
           exit 1
         }
 
@@ -193,6 +244,15 @@ runs:
       env:
         SHELL_EXE: ${{ inputs.exe }}
       run: |
+        # Child exit codes are checked explicitly below, so do not let the
+        # runner-injected ErrorActionPreference / native-command preference
+        # (pwsh 7) throw on a non-zero child exit before the check runs --
+        # the guard step expects exit 2. UTF-8 console so the child's
+        # Chinese output is decoded correctly under PS5.1 (ANSI default).
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
+        $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File scripts/benchmark.ps1 -Label ci -Samples 1 -SampleIntervalSec 0 2>&1 | Out-String
         Write-Host $out
@@ -201,8 +261,7 @@ runs:
           Write-Host "::error::benchmark.ps1 did not produce benchmark-ci.json"
           exit 1
         }
-        # 诊断字段必须落盘（第7轮C）；runner 上查不到的项应为 unknown 而非缺失。
-        # 读取写死 UTF8，同白名单一步的理由。
+        # Diagnostics fields must be persisted; read as UTF8 (see whitelist step)
         $bj = Get-Content -LiteralPath scripts/benchmark-ci.json -Raw -Encoding UTF8 | ConvertFrom-Json
         foreach ($key in @('disk_health_level', 'trim_status', 'c_free_space_level',
             'memory_pressure_level', 'top_processes_by_memory', 'top_cpu_status')) {
@@ -211,7 +270,7 @@ runs:
             exit 1
           }
         }
-        if ($out -notmatch '磁盘健康与瓶颈诊断（只读，只报告不强杀）') {
+        if ($out -notmatch '\u78c1\u76d8\u5065\u5eb7\u4e0e\u74f6\u9888\u8bca\u65ad\uff08\u53ea\u8bfb\uff0c\u53ea\u62a5\u544a\u4e0d\u5f3a\u6740\uff09') {
           Write-Host "::error::benchmark.ps1 output is missing the diagnostics section"
           exit 1
         }
