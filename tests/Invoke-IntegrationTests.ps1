@@ -179,6 +179,12 @@ function Set-BaseEnv {
     ${env:ProgramFiles(x86)} = Join-Path $C 'Program Files (x86)'
     $env:PUBLIC = Join-Path $C 'Users/Public'
     $env:HOME = $homeDir
+    # .NET 在 Linux 下解析已知文件夹（MyDocuments 等）时读
+    # $XDG_CONFIG_HOME/user-dirs.dirs，XDG_CONFIG_HOME 未设才回退
+    # $HOME/.config。CI runner 预设了 XDG_CONFIG_HOME 指向真实用户
+    # 目录，不钉死它，沙箱的 user-dirs.dirs 就被绕过、OneDrive 重定向
+    # Documents 断言在 CI 上失败（本地无此变量时却能过，CI 首跑实证）。
+    $env:XDG_CONFIG_HOME = "$homeDir/.config"
 }
 function Reset-Tree {
     foreach ($d in @($C, $outside, $homeDir)) {
