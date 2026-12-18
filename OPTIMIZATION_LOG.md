@@ -6512,3 +6512,52 @@ index/tests/README/threat-model（06:46）与本日志 35A 节
   版本号换包，须升 v1.14.5 重打包并重走发布清单。
   发布时 Tag v1.14.4、附件原样上传现包，上传前再核
   哈希/字节一次。未推送；额度红线照旧。
+
+## 第 38 轮 · CI 首跑修复升 v1.14.5 + 首发收尾 · 2026-12-18
+
+背景：v1.14.4 已于 2026-12-17 分批网页上传到 GitHub main
+（45 文件，dist 不入库），CI 首跑三条线全红。额度重置后
+（2026-12-18 10:54）按小胡交代自行收尾：修 CI、发 Release、
+开 Pages、处理 dependabot PR，全程走已登录网页、未弹批准卡。
+
+**三处失败定位（五脚本本身无一处出错）**：
+1. Ubuntu 集成 560/563：OneDrive 重定向 Documents 三条断言
+   失败。.NET 在 Linux 下解析已知文件夹读
+   `$XDG_CONFIG_HOME/user-dirs.dirs`，CI runner 预设
+   `XDG_CONFIG_HOME` 指向真实用户目录，沙箱 user-dirs.dirs
+   被绕过（本地无此变量所以能过）。测试 `Set-BaseEnv`
+   现钉死 `XDG_CONFIG_HOME="$homeDir/.config"`。
+2. Windows PS5.1 第一步 ParserError：composite action 内联
+   `run:` 脚本由 runner 写成无 BOM 临时 .ps1，PS5.1 按 ANSI
+   解码，中文/破折号乱码（破折号甚至解成弯引号闭合字符串）。
+   内联脚本现纯 ASCII，中文标记写正则 `\uXXXX` 转义，
+   子进程步切 UTF-8 控制台。
+3. Windows pwsh7 守卫步失败：守卫期望集成测试在 Windows
+   exit 2 拒绝，runner 注入的原生命令错误偏好先抛错。
+   现重置 `ErrorActionPreference` /
+   `PSNativeCommandUseErrorActionPreference` 显式查退出码；
+   另实证 runner 包装层会把残留 `$LASTEXITCODE`（预期的 2）
+   传播为 step 结果，守卫步末尾显式 `exit 0`。
+
+**升版 v1.14.5**：测试文件在 ZIP 内，按冻结规则升版重打包
+（不得同版本换包）：全仓现行版本/下载 URL（9 处）同步
+v1.14.5，CHANGELOG 新条目、release-notes 改名 v1.14.5 并
+前置增量段，v1.14.4 列入作废未发布，og-image 黑胶囊改
+v1.14.5。私有漏洞报告已启用，SECURITY/CODE_OF_CONDUCT
+占位换正式入口；补建 label `data-loss`、`priority:high`。
+新包 `dist/windows-cleanup-skill-v1.14.5.zip`：30 文件，
+408,812 字节，SHA256
+`986a62c7aa1ebf92032350aca4a292d709df3555695609e01915c1fadb6a5368`，
+哈希回填 index/双 README/release-notes 四处，包内双
+README 仍占位口径（28/30 与仓库字节一致）。旧 v1.14.4
+包已删，dist 只剩一包。
+
+**发布结果**：修复分批上传 main 后 CI 三线全绿（Ubuntu
+563/563，Windows PS5.1/PS7 冒烟 9/9 子步 success）；
+Release v1.14.5 已发布（tag 指向修复 commit，附件 zip
+与公布哈希一致，说明为 release-notes 原文）；Pages 已
+启用（main 根目录），https://hiyyyuan.github.io/windows-cleanup-skill/
+实测可打开、v1.14.5、下载按钮指向 Release zip；
+dependabot PR #1（actions/checkout 4.4.0 → 7.0.1）已
+合并，合并后 CI 仍全绿。实机验证口径不变：真实 Windows
+验证未完成前不撤「待实机验证」。
