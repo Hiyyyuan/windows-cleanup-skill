@@ -2,12 +2,12 @@
 
 [English](user-guide.en.md)
 
-> 适用版本：v1.14.4（五个脚本：`scan` / `clean` / `debloat` / `startup` / `benchmark`）。
+> 适用版本：v1.14.5（五个脚本：`scan` / `clean` / `debloat` / `startup` / `benchmark`）。
 > 适用系统：Windows 10 22H2 / 仍在微软服务期内的 Windows 11，PowerShell 5.1 以上（Win10 1607+/Win11 自带 5.1，一般不用装）。
 > ⚠️ **支持状态（2026-12-17 核对）**：Windows 10 常规支持已于 2025-10-14 结束，22H2 个人设备参加消费版 ESU（扩展安全更新）可收到安全补丁至 2027-10-12（设置→更新和安全→Windows Update 里报名），没参加 ESU 就不再有安全补丁；Windows 11 24H2 家庭/专业版已于 2026-10-13 停更（25H2 至 2027-10-12、26H2 至 2028-10-10）。停更系统上脚本照常能跑、清理照常能做，但**清理不等于打补丁**——先升级到在服版本或参加 ESU，再谈清理。
 > 这份指南只讲「怎么用」，不讲原理。想先看报告长什么样，直接看
 > [示例扫描报告](../examples/sample-scan-report.md)（合成数据，不是真机结果）。
-> 注：v1.14.4 ZIP 同时含本中文指南与英文指南
+> 注：v1.14.5 ZIP 同时含本中文指南与英文指南
 > （`docs/user-guide.en.md`），以及 `PRIVACY.md` 与 `docs/threat-model.md`。
 
 ## 先说清三件事
@@ -27,7 +27,7 @@
 - [ ] 一台 Windows 10 22H2 / Windows 11 电脑（停更版本先看上方支持状态），知道管理员密码（或当前账户就是管理员）。
 - [ ] 重要文件有备份的习惯（清理设计上不动个人文件，但备份永远不亏）。
 - [ ] 大约 30 分钟不被打扰的时间；扫描大目录（微信数据等）可能要几分钟。
-- [ ] 下载 Skill 包：[v1.14.4 ZIP](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip)，
+- [ ] 下载 Skill 包：[v1.14.5 ZIP](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip)，
       解压后得到 `windows-cleanup-skill` 文件夹。记住它解压在哪，
       比如 `C:\Users\你的用户名\Downloads\windows-cleanup-skill`。
       （文件夹名不要改：部分客户端要求它和 `SKILL.md` 里的 `name` 一致。）

@@ -1,6 +1,6 @@
 # 实机验证清单（终版）/ Real-Machine Verification Checklist
 
-> 适用版本：v1.14.4。
+> 适用版本：v1.14.5。
 > 维护者台式机照做版：把历轮攒下的全部待实机项汇总成一份
 > 分步清单。普通用户看[用户指南第 7 节](user-guide.md#7-台式机实机验证清单)
 > 的分阶段简版即可；本文件是它的展开版——每一项写清命令、
@@ -530,7 +530,7 @@ echo y | powershell -ExecutionPolicy Bypass -File .\scripts\clean.ps1 -Execute
 ## 回报格式（照抄填空，贴回聊天）
 
 ```text
-实机验证回报（v1.14.4，台式机）
+实机验证回报（v1.14.5，台式机）
 机器：Windows <版本/Build/版本别>，C 盘 <总/可用>，
   内存 < >，系统盘 <SSD/HDD>，PS 5.1.<x>，pwsh 7 <有/无/版本>
 副本：ZIP 字节 < >，SHA256 核对 <一致/不一致>，

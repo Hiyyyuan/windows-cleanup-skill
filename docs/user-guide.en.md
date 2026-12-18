@@ -2,13 +2,13 @@
 
 [中文版](user-guide.md)
 
-> Applies to: v1.14.4 (five scripts: `scan` / `clean` / `debloat` / `startup` / `benchmark`).
+> Applies to: v1.14.5 (five scripts: `scan` / `clean` / `debloat` / `startup` / `benchmark`).
 > System: Windows 10 22H2 / Windows 11 versions still in Microsoft servicing, PowerShell 5.1 or later (5.1 is built into Win10 1607+/Win11; usually nothing to install).
 > ⚠️ **Support status (checked 2026-12-17)**: regular Windows 10 support ended 2025-10-14; personal 22H2 devices enrolled in consumer ESU (Extended Security Updates) keep getting security patches through 2027-10-12 (enroll under Settings → Update & Security → Windows Update) — without ESU there are no more security patches. Windows 11 24H2 Home/Pro reached end of updates on 2026-10-13 (25H2 through 2027-10-12, 26H2 through 2028-10-10). The scripts still run and cleanup still works on out-of-servicing systems, but **cleanup is not patching** — upgrade to a serviced version or enroll in ESU first, then clean.
 > This guide only covers "how to use it", not how it works inside. To see what a report
 > looks like first, see the [sample scan report](../examples/sample-scan-report.en.md)
 > (synthetic data, not results from a real machine).
-> Note: the v1.14.4 ZIP ships both this English guide and the Chinese guide
+> Note: the v1.14.5 ZIP ships both this English guide and the Chinese guide
 > (`docs/user-guide.md`), plus `PRIVACY.md` and `docs/threat-model.md`.
 
 ## Three things to know first
@@ -31,7 +31,7 @@
 - [ ] A Windows 10 22H2 / Windows 11 PC (on an out-of-servicing version, see the support status above first), and you know the administrator password (or your current account is an administrator).
 - [ ] A habit of backing up important files (cleanup is designed not to touch personal files, but backups never hurt).
 - [ ] About 30 minutes undisturbed; scanning large folders (WeChat data, etc.) can take a few minutes.
-- [ ] Download the skill package: [v1.14.4 ZIP](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip),
+- [ ] Download the skill package: [v1.14.5 ZIP](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip),
       unzip it to get the `windows-cleanup-skill` folder. Remember where you unzipped it,
       e.g. `C:\Users\<your-username>\Downloads\windows-cleanup-skill`.
       (Don't rename the folder: some clients require it to match the `name` in `SKILL.md`.)

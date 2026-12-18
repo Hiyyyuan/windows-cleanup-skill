@@ -1,16 +1,16 @@
 # 威胁模型 / Threat Model
 
-> 适用对象：v1.14.4 的五个脚本（`scripts/scan.ps1`、`clean.ps1`、
+> 适用对象：v1.14.5 的五个脚本（`scripts/scan.ps1`、`clean.ps1`、
 > `debloat.ps1`、`startup.ps1`、`benchmark.ps1`）+ `SKILL.md` 的 AI
 > 工作流（含 benchmark HTML 对比报告），2026-12-17
-> 静态梳理；含第 35 轮 A 重复键转义绕过修复（随 v1.14.4 发布，见
+> 静态梳理；含第 35 轮 A 重复键转义绕过修复（随 v1.14.5 发布，见
 > `OPTIMIZATION_LOG.md` 第 35 轮 A）。新增清理类别、改闸门或改确认流程时，本文应与
 > [CONTRIBUTING.md](../CONTRIBUTING.md) 的分级审查一起同步更新；
 > 脚本采集/输出了什么，见 [PRIVACY.md](../PRIVACY.md)。
 >
-> Scope: the five v1.14.4 scripts plus the `SKILL.md` agent workflow
+> Scope: the five v1.14.5 scripts plus the `SKILL.md` agent workflow
 > (2026-12-17, static review; includes the round-35A
-> duplicate-key escape-bypass fix shipped in v1.14.4). Update this file whenever a cleanup
+> duplicate-key escape-bypass fix shipped in v1.14.5). Update this file whenever a cleanup
 > category, gate, or confirmation flow changes; see
 > [CONTRIBUTING.md](../CONTRIBUTING.md) for the review rules and
 > [PRIVACY.md](../PRIVACY.md) for the data inventory.
