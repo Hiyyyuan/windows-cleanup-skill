@@ -123,15 +123,22 @@ runs:
         $OutputEncoding = New-Object Text.UTF8Encoding $false
         $out = & $env:SHELL_EXE -NoProfile -ExecutionPolicy Bypass `
           -File tests/Invoke-IntegrationTests.ps1 2>&1 | Out-String
+        $code = $LASTEXITCODE
         Write-Host $out
-        if ($LASTEXITCODE -ne 2) {
-          Write-Host "::error::Integration tests on Windows must exit 2 (refuse), got $LASTEXITCODE"
+        Write-Host "Integration tests child exit code: $code (expected 2)"
+        if ($code -ne 2) {
+          Write-Host "::error::Integration tests on Windows must exit 2 (refuse), got $code"
           exit 1
         }
         if ($out -notmatch '\u672c\u6d4b\u8bd5\u4e3a Linux/pwsh \u8bbe\u8ba1') {
           Write-Host "::error::Integration tests refusal marker missing"
           exit 1
         }
+        # Explicit exit 0: the runner's powershell/pwsh wrapper propagates
+        # a leftover $LASTEXITCODE (here the expected 2) as the step result
+        # if the script just ends, failing a step whose checks all passed
+        # (CI run 50216410058: both Windows jobs, no ::error:: printed).
+        exit 0
 
     - name: Smoke — scan.ps1 read-only
       shell: ${{ inputs.shell }}
