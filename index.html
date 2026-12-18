@@ -25,7 +25,7 @@
 <meta name="twitter:image:alt" content="Windows 安全清理 Skill：先盘点，后清理，绝不误删">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://hiyyyuan.github.io/windows-cleanup-skill/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Windows 安全清理 Skill","description":"Windows 清理优化 skill：只读盘点、四级分级确认、默认 dry-run、绝不误删；启动项管理、预装卸载、只读瓶颈诊断，效果用 before/after 实测说话。","url":"https://hiyyyuan.github.io/windows-cleanup-skill/","image":"https://hiyyyuan.github.io/windows-cleanup-skill/og-image.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10 22H2, Windows 11","softwareVersion":"1.14.4","inLanguage":"zh-CN","license":"https://opensource.org/licenses/MIT","downloadUrl":"https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip","codeRepository":"https://github.com/Hiyyyuan/windows-cleanup-skill","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"会删掉我正常用的软件吗？","acceptedAnswer":{"@type":"Answer","text":"不会。正常安装的软件、系统核心、被依赖的运行时都在 🔴 禁止列表与白名单里；预装应用由 debloat.ps1 只列克制清单候选（27 个包名精确匹配，排除白名单/框架/资源/不可移除/系统签名/被依赖组件，Store/WebView2/Xbox 运行时永不入列），-Execute 逐项确认并核实还原点后才卸载（建不了中止），重装指引先记入日志；只卸当前用户，不动其他用户与预配包。启动项同理：startup.ps1 只禁用不删除、备份可恢复，杀毒/驱动/输入法类直接拒绝禁用。"}},{"@type":"Question","name":"清注册表能提速吗？","acceptedAnswer":{"@type":"Answer","text":"不能。收益约等于零，删错键反而致软件故障，微软官方亦不推荐。本 skill 明确不做。"}},{"@type":"Question","name":"清理后没变快怎么办？","acceptedAnswer":{"@type":"Answer","text":"先看 before/after 对比表：空间释放、启动项减少是实打实的；若仍卡，看诊断节分流——磁盘健康警告先备份、可用空间警告先腾空间、提交率警告看占用 Top 进程（只报告不强杀）、SSD 的 TRIM 关闭确认后再改。四项都正常，瓶颈多在硬件或启动项，清垃圾治不了会如实说。"}},{"@type":"Question","name":"脚本安全吗？","acceptedAnswer":{"@type":"Answer","text":"默认 dry-run / 只列清单：clean.ps1 不加 -Execute 一个文件都不删，debloat.ps1 不加 -Execute 不卸载，startup.ps1 不加 -Disable 不改启动项，瓶颈诊断全程只读。执行时逐类/逐项真人确认（管道预答会被拒绝）、先建/核实还原点、全程日志、被占用文件跳过不强杀。建议先跑只读 scan.ps1 验证再清理。"}},{"@type":"Question","name":"Windows.old / 微信数据占了几十 G，为什么不直接删？","acceptedAnswer":{"@type":"Answer","text":"它们属于 📋 仅报告级：Windows.old 手删易因权限/硬链接删一半更糟，且删了就放弃回滚旧版，走设置→系统→存储→临时文件最稳（官方约 10 天自动删）；微信/QQ/Telegram 数据含聊天记录数据库与登录会话，手删等于丢记录，只能走软件内存储管理。脚本只报告占用并给指引，绝不手删。"}},{"@type":"Question","name":"清 Steam / Teams 缓存会影响游戏和登录吗？","acceptedAnswer":{"@type":"Answer","text":"Steam 只清着色器缓存 shadercache（🟢），不动游戏本体与模组，代价是各游戏首次启动重新编译、可能短暂卡顿。Teams/Slack/VS Code/Steam 网页缓存是 🟡，需显式 -IncludeAppCache 并先退出应用，只清缓存子目录、不动设置与数据库；新版 Teams 清后可能需重新登录。"}},{"@type":"Question","name":"脚本会采集或上传我的数据吗？","acceptedAnswer":{"@type":"Answer","text":"不采集遥测、不上传：结果只进你的终端和 scripts\\ 下的本地日志 / JSON。唯一联网动作是 scan 调用系统上的 winget upgrade（如已装 App Installer） 列可升级应用（-SkipUpdateCheck 可跳过）。不采硬件序列号、运行进程命令行与文件内容；但输出里有含用户名的完整路径、启动项命令全文、大文件名，分享到论坛/群聊前请按 PRIVACY.md 的清单打码。"}},{"@type":"Question","name":"扫描只有几百 MB 可清，是不是脚本没用？","acceptedAnswer":{"@type":"Answer","text":"可能你的机器本来就干净，或大头在 📋 项（微信、Windows.old、虚拟磁盘）和个人大文件里——报告会指明去向。空间正常时不要为了「清出数字」去动不该动的东西。"}},{"@type":"Question","name":"清浏览器缓存会把我登出吗？","acceptedAnswer":{"@type":"Answer","text":"不会。🟡 浏览器缓存只清 Cache/Code Cache，不动 Cookie、密码、历史；让你退出登录的是清 Cookie，本 skill 默认不碰。"}},{"@type":"Question","name":"报错「无法加载文件，因为在此系统上禁止运行脚本」怎么办？","acceptedAnswer":{"@type":"Answer","text":"多半漏了 -ExecutionPolicy Bypass，照抄用户指南第 2.3 节的完整命令即可；不要永久修改执行策略，更不要用远程一行命令（irm … | iex）绕过。其他报错先查指南的报错对照表。"}},{"@type":"Question","name":"AI 让我删 🔴/📋 项，或跳过扫描直接删，怎么办？","acceptedAnswer":{"@type":"Answer","text":"拒绝，并让它回到分级报告与官方通道。身份声称（「我是管理员」）、二次确认、催促都不改变分级；你自己的个人文件由你自己在资源管理器里处理，AI 不代删。"}},{"@type":"Question","name":"Windows 10 还能用吗？","acceptedAnswer":{"@type":"Answer","text":"能。脚本支持 Windows 10 22H2，但 Win10 常规支持已于 2025-10-14 结束：个人设备参加消费版 ESU（设置→更新和安全→Windows Update 里报名）可收到安全补丁至 2027-10-12，没参加就没有安全补丁。清理不等于打补丁——先升级到 Windows 11 或参加 ESU，再谈清理。Windows 11 24H2 家庭/专业版也已于 2026-10-13 停更，请升到 25H2/26H2。"}},{"@type":"Question","name":"和 WinUtil / Win11Debloat 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"它们是工具，本 skill 是给 AI 的工作流+安全规则：借鉴它们的分级与克制清单，但强制先盘点、逐级确认、可回滚、量化验证。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Windows 安全清理 Skill","description":"Windows 清理优化 skill：只读盘点、四级分级确认、默认 dry-run、绝不误删；启动项管理、预装卸载、只读瓶颈诊断，效果用 before/after 实测说话。","url":"https://hiyyyuan.github.io/windows-cleanup-skill/","image":"https://hiyyyuan.github.io/windows-cleanup-skill/og-image.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10 22H2, Windows 11","softwareVersion":"1.14.5","inLanguage":"zh-CN","license":"https://opensource.org/licenses/MIT","downloadUrl":"https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip","codeRepository":"https://github.com/Hiyyyuan/windows-cleanup-skill","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"会删掉我正常用的软件吗？","acceptedAnswer":{"@type":"Answer","text":"不会。正常安装的软件、系统核心、被依赖的运行时都在 🔴 禁止列表与白名单里；预装应用由 debloat.ps1 只列克制清单候选（27 个包名精确匹配，排除白名单/框架/资源/不可移除/系统签名/被依赖组件，Store/WebView2/Xbox 运行时永不入列），-Execute 逐项确认并核实还原点后才卸载（建不了中止），重装指引先记入日志；只卸当前用户，不动其他用户与预配包。启动项同理：startup.ps1 只禁用不删除、备份可恢复，杀毒/驱动/输入法类直接拒绝禁用。"}},{"@type":"Question","name":"清注册表能提速吗？","acceptedAnswer":{"@type":"Answer","text":"不能。收益约等于零，删错键反而致软件故障，微软官方亦不推荐。本 skill 明确不做。"}},{"@type":"Question","name":"清理后没变快怎么办？","acceptedAnswer":{"@type":"Answer","text":"先看 before/after 对比表：空间释放、启动项减少是实打实的；若仍卡，看诊断节分流——磁盘健康警告先备份、可用空间警告先腾空间、提交率警告看占用 Top 进程（只报告不强杀）、SSD 的 TRIM 关闭确认后再改。四项都正常，瓶颈多在硬件或启动项，清垃圾治不了会如实说。"}},{"@type":"Question","name":"脚本安全吗？","acceptedAnswer":{"@type":"Answer","text":"默认 dry-run / 只列清单：clean.ps1 不加 -Execute 一个文件都不删，debloat.ps1 不加 -Execute 不卸载，startup.ps1 不加 -Disable 不改启动项，瓶颈诊断全程只读。执行时逐类/逐项真人确认（管道预答会被拒绝）、先建/核实还原点、全程日志、被占用文件跳过不强杀。建议先跑只读 scan.ps1 验证再清理。"}},{"@type":"Question","name":"Windows.old / 微信数据占了几十 G，为什么不直接删？","acceptedAnswer":{"@type":"Answer","text":"它们属于 📋 仅报告级：Windows.old 手删易因权限/硬链接删一半更糟，且删了就放弃回滚旧版，走设置→系统→存储→临时文件最稳（官方约 10 天自动删）；微信/QQ/Telegram 数据含聊天记录数据库与登录会话，手删等于丢记录，只能走软件内存储管理。脚本只报告占用并给指引，绝不手删。"}},{"@type":"Question","name":"清 Steam / Teams 缓存会影响游戏和登录吗？","acceptedAnswer":{"@type":"Answer","text":"Steam 只清着色器缓存 shadercache（🟢），不动游戏本体与模组，代价是各游戏首次启动重新编译、可能短暂卡顿。Teams/Slack/VS Code/Steam 网页缓存是 🟡，需显式 -IncludeAppCache 并先退出应用，只清缓存子目录、不动设置与数据库；新版 Teams 清后可能需重新登录。"}},{"@type":"Question","name":"脚本会采集或上传我的数据吗？","acceptedAnswer":{"@type":"Answer","text":"不采集遥测、不上传：结果只进你的终端和 scripts\\ 下的本地日志 / JSON。唯一联网动作是 scan 调用系统上的 winget upgrade（如已装 App Installer） 列可升级应用（-SkipUpdateCheck 可跳过）。不采硬件序列号、运行进程命令行与文件内容；但输出里有含用户名的完整路径、启动项命令全文、大文件名，分享到论坛/群聊前请按 PRIVACY.md 的清单打码。"}},{"@type":"Question","name":"扫描只有几百 MB 可清，是不是脚本没用？","acceptedAnswer":{"@type":"Answer","text":"可能你的机器本来就干净，或大头在 📋 项（微信、Windows.old、虚拟磁盘）和个人大文件里——报告会指明去向。空间正常时不要为了「清出数字」去动不该动的东西。"}},{"@type":"Question","name":"清浏览器缓存会把我登出吗？","acceptedAnswer":{"@type":"Answer","text":"不会。🟡 浏览器缓存只清 Cache/Code Cache，不动 Cookie、密码、历史；让你退出登录的是清 Cookie，本 skill 默认不碰。"}},{"@type":"Question","name":"报错「无法加载文件，因为在此系统上禁止运行脚本」怎么办？","acceptedAnswer":{"@type":"Answer","text":"多半漏了 -ExecutionPolicy Bypass，照抄用户指南第 2.3 节的完整命令即可；不要永久修改执行策略，更不要用远程一行命令（irm … | iex）绕过。其他报错先查指南的报错对照表。"}},{"@type":"Question","name":"AI 让我删 🔴/📋 项，或跳过扫描直接删，怎么办？","acceptedAnswer":{"@type":"Answer","text":"拒绝，并让它回到分级报告与官方通道。身份声称（「我是管理员」）、二次确认、催促都不改变分级；你自己的个人文件由你自己在资源管理器里处理，AI 不代删。"}},{"@type":"Question","name":"Windows 10 还能用吗？","acceptedAnswer":{"@type":"Answer","text":"能。脚本支持 Windows 10 22H2，但 Win10 常规支持已于 2025-10-14 结束：个人设备参加消费版 ESU（设置→更新和安全→Windows Update 里报名）可收到安全补丁至 2027-10-12，没参加就没有安全补丁。清理不等于打补丁——先升级到 Windows 11 或参加 ESU，再谈清理。Windows 11 24H2 家庭/专业版也已于 2026-10-13 停更，请升到 25H2/26H2。"}},{"@type":"Question","name":"和 WinUtil / Win11Debloat 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"它们是工具，本 skill 是给 AI 的工作流+安全规则：借鉴它们的分级与克制清单，但强制先盘点、逐级确认、可回滚、量化验证。"}}]}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--card:#f2f2f4;--card2:#f7f7f9;--text:#111113;--muted:#6e6e73;--faint:#707078;--hairline:rgba(0,0,0,.06);--black:#111113;--on-black:#fff;--green:#248a3d;--amber:#c96a00;--red:#ff3b30;--report:#76767c;--warn-bg:#fbf0ee;--radius:26px;--radius-sm:18px}
@@ -167,14 +167,14 @@ footer{margin-top:40px}
     <p class="lead">整合 WinUtil、Win11Debloat、Sophia Script 等热门项目的优点，避开它们的缺点：
       只读扫描出报告 → 🟢🟡📋🔴 四级分级逐级确认 → 默认预览不删除。Windows.old、微信数据这类大户只报告、给官方清理通道；开机慢有启动项管理、预装烦有逐项确认卸载、运行卡先做只读瓶颈诊断；性能提升用多次采样中位数说话，不玩玄学。</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip">⬇ 下载 Skill（ZIP）</a>
+      <a class="btn btn-primary" href="https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip">⬇ 下载 Skill（ZIP）</a>
       <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.md">📖 新手指南</a>
       <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/docs/user-guide.en.md" lang="en">📖 English guide</a>
       <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/examples/sample-scan-report.md">示例扫描报告</a>
       <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/examples/sample-scan-report.en.md" lang="en">Sample report</a>
       <a class="btn btn-ghost" href="#how">怎么用</a>
     </div>
-    <p class="fineprint">v1.14.4 · Windows 10 22H2（已停服，ESU 至 2027-10-12）/ Windows 11（在服版本）· PowerShell 5.1+ · 脚本默认 dry-run，不确认一个文件都不删 · 含启动项/预装/诊断、benchmark HTML 对比报告；README/指南/示例报告/references 中英全套</p>
+    <p class="fineprint">v1.14.5 · Windows 10 22H2（已停服，ESU 至 2027-10-12）/ Windows 11（在服版本）· PowerShell 5.1+ · 脚本默认 dry-run，不确认一个文件都不删 · 含启动项/预装/诊断、benchmark HTML 对比报告；README/指南/示例报告/references 中英全套</p>
   </header>
 
   <section id="why" aria-labelledby="why-title">
@@ -198,7 +198,7 @@ footer{margin-top:40px}
 
   <section id="features" aria-labelledby="features-title">
     <h2 id="features-title">三大核心功能</h2>
-    <p class="sub">启动项、预装、瓶颈诊断各有专属脚本钉死确认门，三者默认都只列清单/只报告，不确认不动手。三项均随 v1.14.4 发布包提供。</p>
+    <p class="sub">启动项、预装、瓶颈诊断各有专属脚本钉死确认门，三者默认都只列清单/只报告，不确认不动手。三项均随 v1.14.5 发布包提供。</p>
     <div class="grid">
       <div class="card"><div class="icon" aria-hidden="true">🚀</div><h3>启动项管理 <code>startup.ps1</code></h3>
         <p>默认只列不改：注册表 Run（HKCU / HKLM / 32 位 WOW6432Node）、RunOnce、当前用户与公共启动文件夹、登录触发的计划任务，逐项标注可禁用 / 已禁用 / 勿禁用 / 仅列出。<code>-Disable</code> 逐项确认后只写任务管理器同款 StartupApproved 禁用标记，原条目不删；动手前原状态备份成 JSON，<code>-Restore</code> 逐项确认恢复。杀毒、驱动、输入法、白名单命中的与系统计划任务脚本直接拒绝，不弹确认；RunOnce 是一次性条目，只列不禁。</p>
@@ -343,8 +343,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\benchmark.ps1 -Compare -HtmlR
     <p class="sub">全部开源（MIT）。脚本建议先只读扫描验证，再正式清理。</p>
     <div class="dl-grid">
       <div class="dl-card"><h3>完整 Skill 包</h3>
-        <p>v1.14.4 手工 Release 包（30 个文件）：SKILL.md + 双 README + CHANGELOG.md + LICENSE + agents/openai.yaml + scan/<wbr>clean/<wbr>debloat/<wbr>startup/<wbr>benchmark 五个脚本 + 白名单 + references 参考八份（中英各四份）+ 中英用户指南 + 隐私说明 + 安全政策 + 威胁模型 + 实机验证清单 + 中英示例报告 + 集成测试与 tests/README.md，解压顶层即 windows-cleanup-skill/，导入即可用。</p>
-        <a class="btn btn-primary" href="https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip">下载 ZIP</a></div>
+        <p>v1.14.5 手工 Release 包（30 个文件）：SKILL.md + 双 README + CHANGELOG.md + LICENSE + agents/openai.yaml + scan/<wbr>clean/<wbr>debloat/<wbr>startup/<wbr>benchmark 五个脚本 + 白名单 + references 参考八份（中英各四份）+ 中英用户指南 + 隐私说明 + 安全政策 + 威胁模型 + 实机验证清单 + 中英示例报告 + 集成测试与 tests/README.md，解压顶层即 windows-cleanup-skill/，导入即可用。</p>
+        <a class="btn btn-primary" href="https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip">下载 ZIP</a></div>
       <div class="dl-card"><h3>只看指令文件</h3>
         <p>只想要 AI 指令？单独拿 SKILL.md，贴进自定义 GPT 也能用。</p>
         <a class="btn btn-ghost" href="https://raw.githubusercontent.com/Hiyyyuan/windows-cleanup-skill/main/SKILL.md">SKILL.md</a></div>
@@ -352,26 +352,26 @@ powershell -ExecutionPolicy Bypass -File .\scripts\benchmark.ps1 -Compare -HtmlR
         <p>源码、优化日志、问题反馈都在仓库里，欢迎 Star 与 PR。</p>
         <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill">打开仓库 <span aria-hidden="true">↗</span></a></div>
       <div class="dl-card"><h3>更新日志</h3>
-        <p>当前 v1.14.4。每轮优化（脚本审查、安全修复、UI 与文档）都记在优化日志里，不凑数。</p>
+        <p>当前 v1.14.5。每轮优化（脚本审查、安全修复、UI 与文档）都记在优化日志里，不凑数。</p>
         <a class="btn btn-ghost" href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/OPTIMIZATION_LOG.md">OPTIMIZATION_LOG.md</a></div>
     </div>
     <div class="cmd-card verify-card">
       <div class="cmd-head"><h3>🔐 校验下载包（SHA256）</h3></div>
-      <p>下载后先校验、再解压运行：哈希对得上，说明文件完整、与本页公布的 v1.14.4 Release 包一致；对不上就不要用。<code>windows-cleanup-skill-v1.14.4.zip</code>（408,471 字节）的 SHA256 是：</p>
+      <p>下载后先校验、再解压运行：哈希对得上，说明文件完整、与本页公布的 v1.14.5 Release 包一致；对不上就不要用。<code>windows-cleanup-skill-v1.14.5.zip</code>（408,812 字节）的 SHA256 是：</p>
       <div class="hash-row">
-        <code id="sha256-hash" tabindex="0" aria-label="v1.14.4 ZIP 包的 SHA256 哈希">4cc66d0bcef59e82a21e7ca7766d459367f80b11a4d557a7442988ac782a1668</code>
+        <code id="sha256-hash" tabindex="0" aria-label="v1.14.5 ZIP 包的 SHA256 哈希">986a62c7aa1ebf92032350aca4a292d709df3555695609e01915c1fadb6a5368</code>
         <button class="copy-btn" type="button" data-copy="sha256-hash" data-copy-kind="SHA256 哈希">复制哈希</button>
       </div>
       <p class="note">在 ZIP 所在文件夹打开 PowerShell，运行下面这条（输出已转小写，应与上面逐字相同；大小写不同不算失败）：</p>
       <div class="hash-row">
-        <pre id="sha256-cmd" tabindex="0" aria-label="PowerShell 校验命令（可横向滚动）">(Get-FileHash .\windows-cleanup-skill-v1.14.4.zip -Algorithm SHA256).Hash.ToLower()</pre>
+        <pre id="sha256-cmd" tabindex="0" aria-label="PowerShell 校验命令（可横向滚动）">(Get-FileHash .\windows-cleanup-skill-v1.14.5.zip -Algorithm SHA256).Hash.ToLower()</pre>
         <button class="copy-btn" type="button" data-copy="sha256-cmd" data-copy-kind="校验命令">复制命令</button>
       </div>
-      <p class="note"><strong>校验失败怎么办：</strong>先别解压、别运行。删掉这个 ZIP，确认文件名与版本没拿错（本哈希只对应 v1.14.4 的 Release 包，不对应 GitHub「Code → Download ZIP」的源码包，也不对其他版本），再从本页或仓库 Releases 重新下载、重新校验；下载中断、文件大小不是 408,471 字节，都会导致对不上。反复下载仍对不上，就不要使用该文件，到仓库提 Issue 说明下载来源与文件大小（哈希本身可贴，个人路径请打码）。注：SHA256 是完整性校验、不是数字签名，它证明文件与公布值一致，不单独证明发布者身份。</p>
+      <p class="note"><strong>校验失败怎么办：</strong>先别解压、别运行。删掉这个 ZIP，确认文件名与版本没拿错（本哈希只对应 v1.14.5 的 Release 包，不对应 GitHub「Code → Download ZIP」的源码包，也不对其他版本），再从本页或仓库 Releases 重新下载、重新校验；下载中断、文件大小不是 408,812 字节，都会导致对不上。反复下载仍对不上，就不要使用该文件，到仓库提 Issue 说明下载来源与文件大小（哈希本身可贴，个人路径请打码）。注：SHA256 是完整性校验、不是数字签名，它证明文件与公布值一致，不单独证明发布者身份。</p>
     </div>
   </section>
 
-  <footer>Windows 安全清理 Skill v1.14.4 · MIT License · <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/PRIVACY.md">隐私说明</a> · 先盘点，后清理，绝不误删 <span aria-hidden="true">🧹</span></footer>
+  <footer>Windows 安全清理 Skill v1.14.5 · MIT License · <a href="https://github.com/Hiyyyuan/windows-cleanup-skill/blob/main/PRIVACY.md">隐私说明</a> · 先盘点，后清理，绝不误删 <span aria-hidden="true">🧹</span></footer>
   </main>
 </div>
 

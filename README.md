@@ -10,7 +10,7 @@
 > 只读扫描出报告 → 🟢🟡📋🔴 分级逐级确认 → 默认 dry-run 预览 → 清理前后实测对比。
 > 性能提升用数字说话，不玩注册表清理、内存优化之类玄学。
 
-当前版本 **v1.14.4**（与 `SKILL.md` metadata 一致）· 更新记录见 [CHANGELOG.md](CHANGELOG.md) 与 [OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md)
+当前版本 **v1.14.5**（与 `SKILL.md` metadata 一致）· 更新记录见 [CHANGELOG.md](CHANGELOG.md) 与 [OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md)
 
 > **系统支持**：Windows 10 22H2 / 仍在微软服务期内的 Windows 11，PowerShell 5.1+。Win10 常规支持已于 2025-10-14 结束（消费版 ESU 至 2027-10-12），Win11 24H2 家庭/专业版已于 2026-10-13 停更——停更系统上清理照常可做，但清理不等于打补丁，先升级/参加 ESU。详见[用户指南](docs/user-guide.md)头部。
 
@@ -21,21 +21,21 @@
 📖 **新手先看**：[中文用户指南](docs/user-guide.md)（小白向：导入 ChatGPT、第一次只读扫描、看懂四级报告、确认门、回滚、FAQ、台式机实机验证清单）。
 
 [English](README.en.md) · 🌐 **介绍与下载页**：https://hiyyyuan.github.io/windows-cleanup-skill/
-⬇️ **直接下载**：[v1.14.4 ZIP 包](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip)（Release 手工包，解压顶层即 `windows-cleanup-skill/`，与 SKILL.md 的 `name` 一致，可直接放进 skills 目录；包内含 `SKILL.md` + 双 README + `CHANGELOG.md` + `LICENSE` + `agents/openai.yaml` + scan/clean/debloat/startup/benchmark 五个脚本 + 白名单 + `references/` 参考八份（中英各四份）+ [中文用户指南](docs/user-guide.md)与英文用户指南 + `PRIVACY.md` 隐私说明 + `SECURITY.md` 安全政策 + `docs/threat-model.md` 威胁模型 + 实机验证清单 + 中英示例报告 + 集成测试与 `tests/README.md`，共 30 个文件）。
+⬇️ **直接下载**：[v1.14.5 ZIP 包](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip)（Release 手工包，解压顶层即 `windows-cleanup-skill/`，与 SKILL.md 的 `name` 一致，可直接放进 skills 目录；包内含 `SKILL.md` + 双 README + `CHANGELOG.md` + `LICENSE` + `agents/openai.yaml` + scan/clean/debloat/startup/benchmark 五个脚本 + 白名单 + `references/` 参考八份（中英各四份）+ [中文用户指南](docs/user-guide.md)与英文用户指南 + `PRIVACY.md` 隐私说明 + `SECURITY.md` 安全政策 + `docs/threat-model.md` 威胁模型 + 实机验证清单 + 中英示例报告 + 集成测试与 `tests/README.md`，共 30 个文件）。
 
-🔐 **校验下载包（SHA256）**：下载后先校验、再解压运行。`windows-cleanup-skill-v1.14.4.zip`（408,471 字节）的 SHA256 为：
+🔐 **校验下载包（SHA256）**：下载后先校验、再解压运行。`windows-cleanup-skill-v1.14.5.zip`（408,812 字节）的 SHA256 为：
 
 ```text
-4cc66d0bcef59e82a21e7ca7766d459367f80b11a4d557a7442988ac782a1668
+986a62c7aa1ebf92032350aca4a292d709df3555695609e01915c1fadb6a5368
 ```
 
 在 ZIP 所在文件夹打开 PowerShell 运行（输出已转小写，应与上面逐字相同；大小写不同不算失败）：
 
 ```powershell
-(Get-FileHash .\windows-cleanup-skill-v1.14.4.zip -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash .\windows-cleanup-skill-v1.14.5.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
-**校验失败怎么办**：先别解压、别运行。删掉这个 ZIP，确认文件名与版本没拿错（本哈希只对应 v1.14.4 的 Release 包，不对应 GitHub「Code → Download ZIP」的源码包，也不对其他版本），再从本页链接或仓库 Releases 重新下载、重新校验；下载中断、文件大小不是 408,471 字节，都会导致对不上。反复下载仍对不上，就不要使用该文件，到仓库提 Issue 说明下载来源与文件大小（哈希本身可贴，个人路径请打码）。注：SHA256 是完整性校验、不是数字签名，它证明文件与公布值一致，不单独证明发布者身份。
+**校验失败怎么办**：先别解压、别运行。删掉这个 ZIP，确认文件名与版本没拿错（本哈希只对应 v1.14.5 的 Release 包，不对应 GitHub「Code → Download ZIP」的源码包，也不对其他版本），再从本页链接或仓库 Releases 重新下载、重新校验；下载中断、文件大小不是 408,812 字节，都会导致对不上。反复下载仍对不上，就不要使用该文件，到仓库提 Issue 说明下载来源与文件大小（哈希本身可贴，个人路径请打码）。注：SHA256 是完整性校验、不是数字签名，它证明文件与公布值一致，不单独证明发布者身份。
 
 ## 示例报告
 
@@ -64,7 +64,7 @@
 windows-cleanup-skill/
 ├── SKILL.md                  # AI 指令（触发词、工作流、安全红线）
 ├── README.md / README.en.md  # 中文 / 英文说明
-├── CHANGELOG.md              # 版本更新记录（v1.0.0 → v1.14.4）
+├── CHANGELOG.md              # 版本更新记录（v1.0.0 → v1.14.5）
 ├── index.html                # 介绍与下载页（GitHub Pages，Fish Pocket 观感）
 ├── og-image.png              # 介绍页社交分享图（og:image）
 ├── OPTIMIZATION_LOG.md       # 每轮优化记录
@@ -94,7 +94,7 @@ windows-cleanup-skill/
 │   ├── user-guide.en.md      # 英文用户指南（与中文版同结构）
 │   ├── threat-model.md       # 威胁模型（资产/攻击与误操作场景/闸门与抗诱导防线/残余风险/实机验证项）
 │   ├── real-machine-checklist.md # 实机验证清单终版（维护者台式机照做：只读→小改动→首推后 GitHub 验收）
-│   └── release-notes-v1.14.4.md # v1.14.4 发布说明草稿（GitHub Release 粘贴用，仓库资产不入 ZIP）
+│   └── release-notes-v1.14.5.md # v1.14.5 发布说明草稿（GitHub Release 粘贴用，仓库资产不入 ZIP）
 ├── examples/
 │   ├── sample-scan-report.md # 示例扫描报告（合成数据，四级表格+确认门对话）
 │   └── sample-scan-report.en.md # 示例扫描报告英文版（与中文版同一组合成数据）

@@ -20,70 +20,52 @@
 
 | 版本 / Version | 支持 / Supported |
 |---|---|
-| v1.14.4（当前最新发布版 / current release） | ✅ 安全修复在此版本上做 / fixes land here |
-| < v1.14.4 | ❌ 不支持 / not supported |
+| v1.14.5（当前最新发布版 / current release） | ✅ 安全修复在此版本上做 / fixes land here |
+| < v1.14.5 | ❌ 不支持 / not supported |
 
 - 只维护**最新发布版**：没有长期支持（LTS）分支，也不向旧版
   回移（backport）修复。发现问题先升级到最新版再确认是否仍存在；
   修复随下一个发布版给出，版本号按
   [CHANGELOG.md](CHANGELOG.md) 的口径 bump（覆盖/工作流变更升
   minor，修复升 patch）。
-- v1.14.4 是本项目的**首个公开发布版**；更早的版本号（含
-  v1.14.3、v1.14.2、v1.14.1、v1.14.0、v1.13.0 及以前的 ZIP 包）从未公开发布、已被取代，
+- v1.14.5 是本项目的**首个公开发布版**；更早的版本号（含
+  v1.14.4、v1.14.3、v1.14.2、v1.14.1、v1.14.0、v1.13.0 及以前的 ZIP 包）从未公开发布、已被取代，
   **不要使用、不要再分发**。来路不明的副本不在支持范围内
   （见下「核对来源」）。
 - Only the **latest release** is maintained: no LTS branch and no
   backports. Please upgrade to the latest version first and check
   whether the issue still reproduces; fixes ship in the next release.
-  v1.14.4 is the first public release — earlier version numbers and
-  ZIPs (v1.14.3, v1.14.2, v1.14.1, v1.14.0, v1.13.0 and before) were never published, are
+  v1.14.5 is the first public release — earlier version numbers and
+  ZIPs (v1.14.4, v1.14.3, v1.14.2, v1.14.1, v1.14.0, v1.13.0 and before) were never published, are
   superseded, and must not be used or redistributed. Copies from
   unknown sources are out of scope (see "Verify your copy" below).
 
 ## 报告漏洞 / Reporting a vulnerability
 
-<!-- TODO(维护者，首次推送时完成 / maintainer, at first push):
-     在 GitHub 仓库 Settings → Security → Private vulnerability
-     reporting 处启用私有漏洞报告，然后把下面「占位」一节替换为
-     正式入口链接：
-     https://github.com/Hiyyyuan/windows-cleanup-skill/security/advisories/new
-     并删除本注释与占位警告。启用前该链接不可用，不要当作已生效
-     的渠道宣传。本文件不留邮箱——没有维护者确认过的邮箱地址，
-     不编造。 -->
+私有报告渠道已启用：请用 GitHub 的 **Report a vulnerability**
+入口私下报告，不要在公开 Issue 里贴可复现的绕过手法、PoC
+或利用细节（那等于在修复发布前先公开）：
 
-> ⚠️ **占位说明（维护者待办）**：私有报告渠道尚未启用。仓库首次
-> 推送到 GitHub 后，维护者须在 Settings → Security 启用
-> **Private vulnerability reporting**，并把本节替换为
-> 「Report a vulnerability」正式入口。在此之前**没有**已公布的
-> 私有报告邮箱或表单，不要向任何自称的地址发送漏洞细节。
+- 入口：https://github.com/Hiyyyuan/windows-cleanup-skill/security/advisories/new
+  （仓库页 Security 标签 → Report a vulnerability 同样可达）
 
-在私有渠道启用前、或渠道不可用时：
+如果问题已经在你的机器上造成文件误删/软件损坏，先止损
+（停跑脚本、查回收站、暂停往出事磁盘写大文件），再用
+🚨 误删报告模板报告（最高优先级，附日志）；利用细节仍按
+上一条走私有渠道，不要贴进公开模板。普通 bug（报错、统计
+不对、行为与预期不符且无安全影响）走 Bug 报告模板即可，
+不必走本节。
 
-1. **不要**在公开 Issue 里贴可复现的绕过手法、PoC 或利用细节——
-   那等于在修复发布前先公开。只开一个不含细节的 Issue，标题写
-   「安全报告：请提供私有联系渠道 / Security report: please
-   provide a private channel」，正文只写受影响的脚本名与版本，
-   等维护者给出私有渠道后再交细节。
-2. 如果问题已经在你的机器上造成文件误删/软件损坏，先止损
-   （停跑脚本、查回收站、暂停往出事磁盘写大文件），再用
-   🚨 误删报告模板报告（最高优先级，附日志）；利用细节仍按
-   上一条走私有渠道，不要贴进公开模板。
-3. 普通 bug（报错、统计不对、行为与预期不符且无安全影响）走
-   Bug 报告模板即可，不必走本节。
-
-> ⚠️ **Placeholder (maintainer TODO)**: the private reporting
-> channel is not enabled yet. At first push, the maintainer must
-> enable **Private vulnerability reporting** under Settings →
-> Security and replace this section with the "Report a
-> vulnerability" entry point. Until then there is **no** published
-> private reporting email or form — do not send vulnerability
-> details to any address claiming to be one. In the meantime, do
-> not post reproduction steps or PoCs in a public issue; open a
-> detail-free issue titled "Security report: please provide a
-> private channel" naming only the affected script and version.
-> If files were already lost, stop further writes to that disk,
-> check the Recycle Bin, and use the 🚨 data-loss template
-> (highest priority) — still keeping exploit details private.
+Private reporting is enabled: please use GitHub's **Report a
+vulnerability** entry point —
+https://github.com/Hiyyyuan/windows-cleanup-skill/security/advisories/new
+(also reachable from the repository's Security tab) — and do
+not post reproduction steps, PoCs, or exploit details in a
+public issue before a fix ships. If files were already lost,
+stop further writes to that disk, check the Recycle Bin, and
+use the 🚨 data-loss template (highest priority) — still
+keeping exploit details private. Ordinary bugs go through the
+bug-report template.
 
 ### 什么算安全漏洞 / What counts
 

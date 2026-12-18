@@ -4,7 +4,7 @@ description: "安全清理 Windows 电脑垃圾、释放磁盘空间、审查启
 license: MIT
 compatibility: Windows 10 22H2 (support ended 2025-10-14; ESU only) / Windows 11 (in-servicing versions), PowerShell 5.1+; ChatGPT / Codex / any Agent Skills client
 metadata:
-  version: "1.14.4"
+  version: "1.14.5"
   language: "zh-CN, en"
 ---
 

@@ -72,11 +72,11 @@ exploit details before a fix ships, or threatening to.
   以及限制/封禁账号参与本仓库等措施；严重情况同时按
   GitHub 的举报机制处理。单人维护、尽力而为，不承诺
   固定处理时限。
-- 举报渠道与 [SECURITY.md](SECURITY.md) 共用同一个占位：
-  私有渠道启用前，不要在公开 Issue 里贴含个人信息的举报
-  细节；只开不含细节的 Issue 请维护者提供私有渠道，或直接
-  用 GitHub 的 Report abuse 功能举报。维护者启用私有报告
-  渠道后，本节同步更新为正式入口。
+- 举报渠道与 [SECURITY.md](SECURITY.md) 共用 GitHub 私有
+  报告入口（Report a vulnerability）：
+  https://github.com/Hiyyyuan/windows-cleanup-skill/security/advisories/new
+  不要在公开 Issue 里贴含个人信息的举报细节；也可以直接用
+  GitHub 的 Report abuse 功能举报。
 - 对维护者本人的投诉同样适用本准则；若维护者是当事人，
   以 GitHub 平台规则与举报机制为准。
 
@@ -84,10 +84,10 @@ The maintainer may edit, hide, lock, close, or delete violating
 content and restrict or block accounts from the repository;
 serious cases also go through GitHub's reporting mechanisms.
 Single-maintainer, best-effort, no guaranteed response time.
-Reporting shares the placeholder in [SECURITY.md](SECURITY.md):
-until a private channel is enabled, don't post personal details
-in a public issue — open a detail-free issue asking for a private
-channel, or use GitHub's Report abuse. This section will be
-updated when the private channel goes live. Complaints about the
+Reporting shares the private GitHub entry point in
+[SECURITY.md](SECURITY.md) (Report a vulnerability):
+https://github.com/Hiyyyuan/windows-cleanup-skill/security/advisories/new
+Don't post personal details in a public issue; GitHub's Report
+abuse is also available. Complaints about the
 maintainer are covered too; if the maintainer is the subject,
 GitHub's platform rules and reporting govern.

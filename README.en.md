@@ -10,7 +10,7 @@
 > read-only scan report → 🟢🟡📋🔴 tiered, per-tier confirmation → dry-run preview by default → measured before/after comparison.
 > Performance claims come with numbers — no registry cleaning, no "memory optimizer" folklore.
 
-Current version **v1.14.4** (matches `SKILL.md` metadata) · See [CHANGELOG.md](CHANGELOG.md) and the [optimization log](OPTIMIZATION_LOG.md) (Chinese)
+Current version **v1.14.5** (matches `SKILL.md` metadata) · See [CHANGELOG.md](CHANGELOG.md) and the [optimization log](OPTIMIZATION_LOG.md) (Chinese)
 
 > **System support**: Windows 10 22H2 / Windows 11 versions still in Microsoft servicing, PowerShell 5.1+. Regular Windows 10 support ended 2025-10-14 (consumer ESU through 2027-10-12) and Windows 11 24H2 Home/Pro reached end of updates on 2026-10-13 — cleanup still works on out-of-servicing systems, but cleanup is not patching; upgrade or enroll in ESU first. See the [user guide](docs/user-guide.en.md) header.
 
@@ -21,21 +21,21 @@ Current version **v1.14.4** (matches `SKILL.md` metadata) · See [CHANGELOG.md](
 🛡️ **Security**: [SECURITY.md](SECURITY.md) (supported versions, vulnerability reporting, security-design summary, and download verification — official Release only, check the SHA256) · [Threat model](docs/threat-model.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 [中文版](README.md) · 🌐 **Intro & download page**: https://hiyyyuan.github.io/windows-cleanup-skill/
-⬇️ **Direct download**: [v1.14.4 ZIP](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.4/windows-cleanup-skill-v1.14.4.zip) (hand-built Release package; unzips to a top-level `windows-cleanup-skill/` folder matching the SKILL.md `name`, ready to drop into a skills directory; ships `SKILL.md`, both READMEs, `CHANGELOG.md`, `LICENSE`, `agents/openai.yaml`, all five scripts (scan/clean/debloat/startup/benchmark) plus the whitelist, eight `references/` docs (four Chinese + four English), the [English](docs/user-guide.en.md) and Chinese user guides, `PRIVACY.md`, the security policy `SECURITY.md`, the threat model `docs/threat-model.md`, the real-machine verification checklist, the Chinese and English sample reports, and the integration tests with `tests/README.md` — 30 files in total).
+⬇️ **Direct download**: [v1.14.5 ZIP](https://github.com/Hiyyyuan/windows-cleanup-skill/releases/download/v1.14.5/windows-cleanup-skill-v1.14.5.zip) (hand-built Release package; unzips to a top-level `windows-cleanup-skill/` folder matching the SKILL.md `name`, ready to drop into a skills directory; ships `SKILL.md`, both READMEs, `CHANGELOG.md`, `LICENSE`, `agents/openai.yaml`, all five scripts (scan/clean/debloat/startup/benchmark) plus the whitelist, eight `references/` docs (four Chinese + four English), the [English](docs/user-guide.en.md) and Chinese user guides, `PRIVACY.md`, the security policy `SECURITY.md`, the threat model `docs/threat-model.md`, the real-machine verification checklist, the Chinese and English sample reports, and the integration tests with `tests/README.md` — 30 files in total).
 
-🔐 **Verify the download (SHA256)**: check the hash before unzipping or running anything. The SHA256 of `windows-cleanup-skill-v1.14.4.zip` (408,471 bytes) is:
+🔐 **Verify the download (SHA256)**: check the hash before unzipping or running anything. The SHA256 of `windows-cleanup-skill-v1.14.5.zip` (408,812 bytes) is:
 
 ```text
-4cc66d0bcef59e82a21e7ca7766d459367f80b11a4d557a7442988ac782a1668
+986a62c7aa1ebf92032350aca4a292d709df3555695609e01915c1fadb6a5368
 ```
 
 Open PowerShell in the folder containing the ZIP and run (output is lowercased and should match the value above character for character; a case difference alone is not a failure):
 
 ```powershell
-(Get-FileHash .\windows-cleanup-skill-v1.14.4.zip -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash .\windows-cleanup-skill-v1.14.5.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
-**If verification fails**: do not unzip or run it. Delete the ZIP, confirm you grabbed the right file and version (this hash covers only the v1.14.4 Release package — not the source archive from GitHub's "Code → Download ZIP", and not any other version), then re-download from the link above or the repository Releases and verify again; an interrupted download, or a file size other than 408,471 bytes, will also cause a mismatch. If repeated downloads still fail, do not use the file — open an issue in the repository with the download source and file size (the hash itself is fine to paste; redact personal paths). Note: SHA256 is an integrity check, not a digital signature — it proves the file matches the published value, not the publisher's identity on its own.
+**If verification fails**: do not unzip or run it. Delete the ZIP, confirm you grabbed the right file and version (this hash covers only the v1.14.5 Release package — not the source archive from GitHub's "Code → Download ZIP", and not any other version), then re-download from the link above or the repository Releases and verify again; an interrupted download, or a file size other than 408,812 bytes, will also cause a mismatch. If repeated downloads still fail, do not use the file — open an issue in the repository with the download source and file size (the hash itself is fine to paste; redact personal paths). Note: SHA256 is an integrity check, not a digital signature — it proves the file matches the published value, not the publisher's identity on its own.
 
 ## Sample report
 
@@ -66,7 +66,7 @@ Explicitly out of scope: registry cleaning, aggressive debloating, randomly disa
 windows-cleanup-skill/
 ├── SKILL.md                  # AI instructions (triggers, workflow, safety red lines)
 ├── README.md / README.en.md  # Chinese / English readme
-├── CHANGELOG.md              # Release notes (v1.0.0 → v1.14.4)
+├── CHANGELOG.md              # Release notes (v1.0.0 → v1.14.5)
 ├── index.html                # Intro & download page (GitHub Pages)
 ├── og-image.png              # Social-share image for the landing page (og:image)
 ├── OPTIMIZATION_LOG.md       # Per-round optimization log (Chinese)
@@ -96,7 +96,7 @@ windows-cleanup-skill/
 │   ├── user-guide.en.md      # English user guide (same structure as the Chinese guide)
 │   ├── threat-model.md       # Threat model (assets/scenarios/gates & anti-inducement/residual risks; Chinese + EN summary)
 │   ├── real-machine-checklist.md # Real-machine verification checklist, final (maintainer desktop runbook, Chinese)
-│   └── release-notes-v1.14.4.md # v1.14.4 release-notes draft (paste into the GitHub Release; repo asset, not in the ZIP)
+│   └── release-notes-v1.14.5.md # v1.14.5 release-notes draft (paste into the GitHub Release; repo asset, not in the ZIP)
 ├── examples/
 │   ├── sample-scan-report.md # Sample scan report, Chinese (synthetic data, tier tables + confirmation dialogue)
 │   └── sample-scan-report.en.md # Sample scan report, English (same synthetic data)

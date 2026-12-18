@@ -149,7 +149,7 @@ CHANGELOG 头部）。升版时逐处改，并全仓 grep 旧版本号复核—�
 ### 3. 打包与哈希（手工 ZIP，`dist/` 不入库）
 
 - [ ] 包清单：顶层唯一文件夹 `windows-cleanup-skill/`、恰一个
-      `SKILL.md`。现行清单 30 文件（v1.14.4）：SKILL、双 README、
+      `SKILL.md`。现行清单 30 文件（v1.14.5）：SKILL、双 README、
       CHANGELOG、LICENSE、PRIVACY、SECURITY（用户向安全政策，
       与 PRIVACY/threat-model 同理入包）、五脚本 +
       `whitelist.json`、references 八份（中英各四）、

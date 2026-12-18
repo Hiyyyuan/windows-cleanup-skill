@@ -1,14 +1,14 @@
 # 隐私说明 / Privacy
 
-> 审计对象：v1.14.4 的五个脚本（`scripts/scan.ps1`、`clean.ps1`、
+> 审计对象：v1.14.5 的五个脚本（`scripts/scan.ps1`、`clean.ps1`、
 > `debloat.ps1`、`startup.ps1`、`benchmark.ps1`，含 benchmark HTML 对比报告），2026-12-17 静态审计
 > （逐脚本核对采集源、输出与落盘文件）；含第 34 轮 B 隐私终审
-> 差异同步与第 35 轮 A 重复键守卫修复（随 v1.14.4 发布）。脚本行为变化时本文应同步更新。
+> 差异同步与第 35 轮 A 重复键守卫修复（随 v1.14.5 发布）。脚本行为变化时本文应同步更新。
 >
-> Audited: the five v1.14.4 scripts (2026-12-17, static review of data
+> Audited: the five v1.14.5 scripts (2026-12-17, static review of data
 > sources, outputs, and files written; includes the round-34B privacy
 > audit corrections and the round-35A duplicate-key guard
-> fix, shipped in v1.14.4). Update this file when script behavior changes.
+> fix, shipped in v1.14.5). Update this file when script behavior changes.
 >
 > 本文只管「采集/输出了什么」；误删、诱导与路径攻击等安全威胁
 > 见 [docs/threat-model.md](docs/threat-model.md)（资产、场景、

@@ -4,13 +4,57 @@ All notable changes to this skill. Format loosely follows [Keep a Changelog](htt
 versioning is semantic-ish: minor bumps for coverage/workflow changes, patches for fixes.
 Detailed per-round notes (Chinese): [OPTIMIZATION_LOG.md](OPTIMIZATION_LOG.md).
 
+## [1.14.5] - 2026-12-18
+
+Patch release on top of the unpublished v1.14.4 package: fixes from
+the first CI run after the initial push (all three jobs failed;
+none of the failures was in the five shipped scripts). This is the
+project's first public release — the v1.14.4 ZIP was superseded
+before publication and must not be published. The ZIP still ships
+30 files, re-packed so it matches the repository (the packaged
+README copies carry a placeholder where the repository copies
+carry the ZIP's own SHA256, which a package cannot contain);
+integration suite 29 scenarios, 563 assertions.
+
+### Fixed
+- **Integration tests were not hermetic against `XDG_CONFIG_HOME`**
+  — on Linux, .NET resolves known folders (MyDocuments etc.) from
+  `$XDG_CONFIG_HOME/user-dirs.dirs`, falling back to
+  `$HOME/.config` only when the variable is unset. CI runners
+  preset `XDG_CONFIG_HOME` to the real user profile, so the
+  sandbox `user-dirs.dirs` was bypassed and the OneDrive-redirected
+  Documents large-file assertions failed on CI (560/563) while
+  passing locally. The test harness now pins `XDG_CONFIG_HOME` to
+  the sandbox.
+- **Windows smoke CI could not run under Windows PowerShell 5.1**
+  — the composite action's inline `run:` scripts are written by
+  the runner as BOM-less temporary `.ps1` files, which PS 5.1
+  decodes as ANSI; the Chinese markers and em dashes in them
+  garbled (an em dash even decoded into a closing smart quote),
+  causing a ParserError in the first step. Inline scripts are now
+  ASCII-only, with Chinese output markers written as regex
+  `\uXXXX` escapes, and each child-invoking step sets a UTF-8
+  console so the child's Chinese output decodes correctly.
+- **Windows smoke guard step failed under PowerShell 7** — the
+  guard expects the integration tests to refuse to run on Windows
+  with exit code 2, but the runner-injected native-command error
+  preference made pwsh throw on the child's non-zero exit before
+  the explicit `$LASTEXITCODE` check could run. Child-invoking
+  steps now reset `ErrorActionPreference` /
+  `PSNativeCommandUseErrorActionPreference` and check exit codes
+  explicitly.
+- **Private vulnerability reporting enabled** — SECURITY.md and
+  CODE_OF_CONDUCT.md placeholders replaced with the live
+  "Report a vulnerability" entry point.
+
 ## [1.14.4] - 2026-12-17
 
 Patch release on top of the unpublished v1.14.3 package: round 35A
 (duplicate-key guard escape-bypass fix, plus the threat-model and
-PRIVACY corrections from the round 34A/34B final audits). This is
-the project's first public release — the v1.14.3 ZIP was superseded
-before publication and must not be published. The ZIP still ships
+PRIVACY corrections from the round 34A/34B final audits).
+Prepared as the first public release but superseded by v1.14.5
+before publication (first CI run) — the v1.14.4 ZIP (like v1.14.3
+before it) must not be published. The ZIP still ships
 30 files, re-packed so it matches the repository (the packaged
 README copies carry a placeholder where the repository copies
 carry the ZIP's own SHA256, which a package cannot contain);
