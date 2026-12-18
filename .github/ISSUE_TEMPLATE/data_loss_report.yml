@@ -19,8 +19,8 @@ body:
     id: version
     attributes:
       label: Skill 版本 / Version
-      description: 见 SKILL.md 的 metadata.version，或 README 顶部标注（如 v1.14.4）；从 ZIP 包安装的写 ZIP 文件名。
-      placeholder: "v1.14.4"
+      description: 见 SKILL.md 的 metadata.version，或 README 顶部标注（如 v1.14.5）；从 ZIP 包安装的写 ZIP 文件名。
+      placeholder: "v1.14.5"
     validations:
       required: true
 
